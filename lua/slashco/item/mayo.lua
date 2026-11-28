@@ -1,6 +1,6 @@
 local ITEM = {}
 
-ITEM.Model = "models/props_lab/jar01a.mdl"
+ITEM.Model = "models/slashco/items/mayonaise.mdl"
 ITEM.EntClass = "sc_mayo"
 ITEM.Name = "Mayonnaise"
 ITEM.Icon = "slashco/ui/icons/items/item_5"
