@@ -814,6 +814,9 @@ SlashCo.LangTable["Americanpo_docDescAdd"] = [[This slasher typically possesses 
 SlashCo.LangTable["Hotdogman_docDesc"] = [[This demon has the appearance of an adult fat man that stands out for having a hot dog by head.]]
 SlashCo.LangTable["Hotdogman_docDescAdd"] = [[This slasher can run slow sometimes but deals high damage easily. Hotdogs grant him the ability to vomit, which can make employees move slower.]]
 
+SlashCo.LangTable["Cardguy_docDesc"] = [[An entity pretending to be a teenager dressed elegantly in gold with a GODLIKE complex. Is known for always having ENORMOUS LUCK on his side thanks to his infamous cards.]]
+SlashCo.LangTable["Cardguy_docDescAdd"] = [[This slasher is dangerous if he starts shuffling his cards due to the UNIQUE EFFECTS he gains during his hunt. Because of his human form, he's even capable of using items that only employees could use for self-defense. There are also rumors that he can teleport behind his victims or throw coffee at them in plain sight.]]
+
 -- Perks
 
 SlashCo.LangTable["perk_nameui"] = "NAME: \""
