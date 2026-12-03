@@ -53,6 +53,7 @@ function ENT:Explode()
 		elseif team == TEAM_SLASHER then
 			if not ply.StunImmunity then
 				ply:Freeze(true)
+				ply:SlasherFunction("OnHitByCocaCola")
 			end
 		end
 

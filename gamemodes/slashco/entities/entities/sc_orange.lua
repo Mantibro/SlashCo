@@ -60,6 +60,7 @@ function ENT:Explode()
 			if not ply.StunImmunity then
 				ply:SlasherStunDeafen(5)
 				ply:SetOrangeBlur(true)
+				ply:SlasherFunction("OnHitByOrange")
 			end
 		end
 
