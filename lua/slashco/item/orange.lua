@@ -29,6 +29,8 @@ function ITEM.OnUse(ply)
 
 	ITEM.OnUsePredicted(ply)
 
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
+
 	ply.HoldingOrange = false
 	local droppeditem = SlashCo.CreateItem(ITEM.EntClass, ply:EyePos() + ply:GetAimVector(), ply:LocalToWorldAngles(Angle(0, 0, 0)))
 	droppeditem:SetOrangeVelocity(ply:GetAimVector() * 150)

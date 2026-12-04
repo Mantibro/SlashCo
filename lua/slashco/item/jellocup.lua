@@ -25,6 +25,8 @@ end
 function ITEM.OnUse(ply)
 	ITEM.OnUsePredicted(ply)
 
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
+
 	-- RaphaelIT7: Yes, it's intentional that it can go over the max health! It's limited to 1.5x of the max health
 	local maxHealth = ply:GetMaxHealth()
 	local healAmount = maxHealth / 3

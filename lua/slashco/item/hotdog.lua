@@ -26,6 +26,7 @@ function ITEM.OnUse(ply)
 
 	ITEM.OnUsePredicted(ply)
 	ply:AddEffect(ITEM.UseEffect, 5)
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
 
 	if ply:Health() < 100 then
 		ply:SetHealth(hp + 40)

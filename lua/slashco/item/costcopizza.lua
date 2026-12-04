@@ -30,6 +30,8 @@ function ITEM.OnUse(ply)
 		return true
 	end
 
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
+
 	local maxHealth = ply:GetMaxHealth()
 	local healAmount = maxHealth / 4
 	ply:SetHealth(math.min(ply:Health() + healAmount, maxHealth))

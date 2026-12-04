@@ -53,6 +53,8 @@ end
 function ITEM.OnUse(ply)
 	ITEM.OnUsePredicted(ply)
 
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
+
 	ply:AddEffect(ITEM.UseEffect, SlashCo.GetConsumableEffectDuration(ply, 120))
 end
 

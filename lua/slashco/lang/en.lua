@@ -672,6 +672,16 @@ SlashCo.LangTable["Cardguy_desc"] = [[A highly unpredictable cryptid whos obsess
 -Can interact with some items.]]
 SlashCo.LangTable["Cardguy_tip"] = "-Don't keep your guard down."
 
+-- KINGSLOB
+SlashCo.LangTable["Kingslob"] = "The King"
+SlashCo.LangTable["Kingslob_desc"] = [[A demon with an excessively large stomach.
+
+-The King can consume food items.
+-This slasher can't see much.
+-Can release a toxic fart.]]
+SlashCo.LangTable["Kingslob_tip"] = "-Feed him food and run."
+SlashCo.LangTable["kingslob_effect_active"] = "You already have an active effect!"
+
 --misc from maptools
 SlashCo.LangTable["spectators_can_ping"] = "Spectators can now ping for survivors."
 SlashCo.LangTable["unhide"] = "unhide" -- for dolphinman to unhide

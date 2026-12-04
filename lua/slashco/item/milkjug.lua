@@ -28,6 +28,7 @@ function ITEM.OnUse(ply)
 	ITEM.OnUsePredicted(ply)
 
 	SlashCoSlashers.Thirsty.ThirstyRage(ply)
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
 
 	ply:AddEffect(ITEM.UseEffect, SlashCo.GetConsumableEffectDuration(ply, 15))
 end

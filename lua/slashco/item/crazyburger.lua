@@ -27,6 +27,8 @@ end
 function ITEM.OnUse(ply)
 	ITEM.OnUsePredicted(ply)
 
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
+
 	local droppeditem = SlashCo.CreateItem("sc_activecrazyburger", ply:EyePos() + ply:GetAimVector(), ply:LocalToWorldAngles(Angle(0, 0, 0)))
 	droppeditem:SetBurgerVelocity(ply:GetAimVector() * 500)
 	droppeditem:SetOwner(ply)

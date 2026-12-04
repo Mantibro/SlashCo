@@ -25,6 +25,8 @@ end
 function ITEM.OnUse(ply)
 	ITEM.OnUsePredicted(ply)
 
+	SlashCoSlashers.Kingslob.KingslobRage(ply)
+
 	timer.Simple(1, function()
 		if not IsValid(ply) then return end
 

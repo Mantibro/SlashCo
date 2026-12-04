@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+	"$basetexture" "slashco/ui/icons/slasher/kingslob_eat"
+	"$translucent" 1
+	"$halflambert" 1
+}

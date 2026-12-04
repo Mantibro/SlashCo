@@ -25,6 +25,8 @@ end
 function ITEM.OnUse(ply)
 	ITEM.OnUsePredicted(ply)
 
+	SlashCoSlashers.Kingslob.KingslobSuperRage(ply)
+
 	--While the item is stored, a survivor can press R to consume it. It will set their health to 200, regardless of current health.
 	local maxHealth = ply:GetMaxHealth()
 	local healAmount = 100
