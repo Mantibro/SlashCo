@@ -55,7 +55,7 @@ function ENT:Explode()
 	for _, ply in ipairs(SlashCo.FindPlayersInRange(pos, 200, nil, self)) do
 		local team = ply:Team()
 		if team == TEAM_SURVIVOR then
-			if not self:GetOwner() == ply then
+			if self:GetOwner() ~= ply then
 				ply:TakeDamage(90, self, self)
 			end
 		elseif team == TEAM_SLASHER then
