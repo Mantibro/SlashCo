@@ -684,12 +684,12 @@ function SLASHER.KingslobSuperRage(ply)
 		SlashCo.AddSlasherAnger(slasher, 50)
 
 		for _, ply1 in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
-			ply1:SetNW2Bool("KingslobFuck", true)
+			ply1:SetNW2Bool("KingslobMegaFuck", true)
 		end
 
 		timer.Simple(1, function()
 			for _, ply1 in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
-				ply1:SetNW2Bool("KingslobFuck", false)
+				ply1:SetNW2Bool("KingslobMegaFuck", false)
 			end
 		end)
 	end
@@ -763,9 +763,28 @@ if CLIENT then
 		end
 
 		if GameData.LocalPlayer:GetNW2Bool("KingslobFuck") then
+			local Overlay = Material("slashco/ui/overlays/kingslob_fuck1")
+
+			surface.SetDrawColor(70, 70, 70, 5)
+			surface.SetMaterial(Overlay)
+			surface.DrawTexturedRect(0, 0, ScrW(), ScrH())
+
 			if g_kingslobSound == nil then
 				SlashCo.AudioSystem.PlaySound({soundPath = "slashco/slasher/kingslob/ks_killed" .. math.random(1, 2) .. ".mp3", fadeIn = 0})
-				SlashCo.AudioSystem.PlaySound({soundPath = "slashco/slasher/thirsty/thirsty_rage2.mp3", fadeIn = 0})
+				SlashCo.AudioSystem.PlaySound({soundPath = "slashco/slasher/kingslob/ks_anger_first.mp3", fadeIn = 0})
+				g_kingslobSound = true
+			end
+		end
+		if GameData.LocalPlayer:GetNW2Bool("KingslobMegaFuck") then
+			local Overlay = Material("slashco/ui/overlays/kingslob_fuck2")
+
+			surface.SetDrawColor(70, 70, 70, 5)
+			surface.SetMaterial(Overlay)
+			surface.DrawTexturedRect(0, 0, ScrW(), ScrH())
+
+			if g_kingslobSound == nil then
+				SlashCo.AudioSystem.PlaySound({soundPath = "slashco/slasher/kingslob/ks_killed" .. math.random(1, 2) .. ".mp3", fadeIn = 0})
+				SlashCo.AudioSystem.PlaySound({soundPath = "slashco/slasher/kingslob/ks_anger_high.mp3", fadeIn = 0})
 				g_kingslobSound = true
 			end
 		end
