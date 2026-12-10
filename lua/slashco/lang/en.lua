@@ -827,6 +827,9 @@ SlashCo.LangTable["Hotdogman_docDescAdd"] = [[This slasher can run slow sometime
 SlashCo.LangTable["Cardguy_docDesc"] = [[An entity pretending to be a teenager dressed elegantly in gold with a GODLIKE complex. Is known for always having ENORMOUS LUCK on his side thanks to his infamous cards.]]
 SlashCo.LangTable["Cardguy_docDescAdd"] = [[This slasher is dangerous if he starts shuffling his cards due to the UNIQUE EFFECTS he gains during his hunt. Because of his human form, he's even capable of using items that only employees could use for self-defense. There are also rumors that he can teleport behind his victims or throw coffee at them in plain sight.]]
 
+SlashCo.LangTable["Kingslob_docDesc"] = [[This demon’s body is similar to an average human, except his stomach is excessively large.]]
+SlashCo.LangTable["Kingslob_docDescAdd"] = [[This demon is neutral to humans as long as he is fed. He can be provided with food to eat for a while, but his eating duration can be extended by providing him with a jar of mayonnaise. Once he does become hungry enough to seek human victims, he can be distracted for a few seconds with a bottle of alcohol.]]
+
 -- Perks
 
 SlashCo.LangTable["perk_nameui"] = "NAME: \""
