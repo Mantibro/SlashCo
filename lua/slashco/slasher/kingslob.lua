@@ -28,8 +28,9 @@ SLASHER.ProTip = "Kingslob_tip"
 SLASHER.SpeedRating = "★★★★☆"
 SLASHER.EyeRating = "★★☆☆☆"
 SLASHER.DiffRating = "★★★☆☆"
+SLASHER.ItemToSpawn = "Mayonnaise"
 SLASHER.PushDamage = 15
-SLASHER.AngerPassiveSlob = 0.0015
+SLASHER.AngerPassiveSlob = 0.002
 
 function SLASHER.OnBalanceForPlayers(totalSurvivors, additionalSurvivors)
 	SLASHER.ChaseDuration = 15.0 + (1 * additionalSurvivors)
@@ -376,6 +377,7 @@ function SLASHER.OnSpecialAbilityFire(slasher, target)
 			slasher:SetNW2Float("ActiveItem", 0)
 		end)
 	elseif class == "sc_mayo" then
+		SlashCo.AddSlasherAnger(slasher, 5)
 		slasher:SetDemonPacified(true)
 		slasher.Pacification = 25
 		slasher:SetSkin(1)
@@ -436,8 +438,13 @@ function SLASHER.OnSpecialAbilityFire(slasher, target)
 		slasher.Pacification = math.random(20, 25)
 
 		slasher.TempStunImmunity = true
-		slasher.StunImmunity = true
 		slasher:SetNW2Float("ActiveItem", 4)
+		timer.Simple(120, function()
+			if not IsValid(slasher) then return end
+			if slasher:GetNW2Float("ActiveItem") ~= 4 then return end
+
+			slasher:SetNW2Float("ActiveItem", 0)
+		end)
 	elseif class == "sc_cookie" then
 		SlashCo.AddSlasherAnger(slasher, -10)
 		slasher:SetDemonPacified(true)
@@ -494,10 +501,23 @@ function SLASHER.OnSpecialAbilityFire(slasher, target)
 	if IsValid(target) then target:Remove() end
 end
 
+function SLASHER.OnItemSpawn()
+	SlashCo.CreateItem("sc_alcohol", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_cocacola", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_soda", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_jellocup", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_costcopizza", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_cookie", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_orange", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_milkjug", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_labmeat", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_hotdog", SlashCo.RandomPosLocator(), angle_zero)
+	SlashCo.CreateItem("sc_crazyburger", SlashCo.RandomPosLocator(), angle_zero)
+end
+
 function SLASHER.OnHitByPocketSand(slasher, ply)
 	if slasher.TempStunImmunity then
 		slasher.TempStunImmunity = false
-		slasher.StunImmunity = false
 		slasher:SetNW2Float("ActiveItem", 0)
 		return
 	end
@@ -635,18 +655,15 @@ function SLASHER.Footstep(ply)
 end
 
 function SLASHER.PreDrawHalos()
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_alcohol"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_cocacola"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_costcopizza"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_crazyburger"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_jellocup"), nil, 2, false)
 	SlashCo.DrawHalo(SlashCo.FindByClass("sc_mayo"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_soda"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_cookie"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_milkjug"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_orange"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_labmeat"), nil, 2, false)
-	SlashCo.DrawHalo(SlashCo.FindByClass("sc_hotdog"), nil, 2, false)
+
+	local plyWithItem = {}
+	for _, v in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
+		if v:HasItem("Mayonnaise") then
+			table.insert(plyWithItem, v)
+		end
+	end
+	SlashCo.DrawHalo(plyWithItem, nil, 2, false)
 
 	if GameData.LocalPlayer:GetNW2Float("ActiveItem") == 5 then
 		SlashCo.DrawHalo(SlashCo.FindByClass("sc_gascan"), "green")
@@ -667,7 +684,7 @@ function SLASHER.KingslobRage(ply)
 			ply1:SetNW2Bool("KingslobFuck", true)
 		end
 
-		timer.Simple(1, function()
+		timer.Simple(4, function()
 			for _, ply1 in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
 				ply1:SetNW2Bool("KingslobFuck", false)
 			end
@@ -687,7 +704,7 @@ function SLASHER.KingslobSuperRage(ply)
 			ply1:SetNW2Bool("KingslobMegaFuck", true)
 		end
 
-		timer.Simple(1, function()
+		timer.Simple(4, function()
 			for _, ply1 in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
 				ply1:SetNW2Bool("KingslobMegaFuck", false)
 			end
@@ -728,6 +745,21 @@ local item_material = {
 	[9] = Material("slashco_hud_ext_icons/icons/items/hotdog")
 }
 
+local usableItems = {
+	["sc_alcohol"] = true,
+	["sc_cocacola"] = true,
+	["sc_costcopizza"] = true,
+	["sc_crazyburger"] = true,
+	["sc_jellocup"] = true,
+	["sc_mayo"] = true,
+	["sc_soda"] = true,
+	["sc_cookie"] = true,
+	["sc_milkjug"] = true,
+	["sc_orange"] = true,
+	["sc_labmeat"] = true,
+	["sc_hotdog"] = true
+}
+
 function SLASHER.DrawHUD(localPly)
 	local screenW, screenH = ScrW(), ScrH()
 	local iconsize = screenW / 40
@@ -738,6 +770,12 @@ function SLASHER.DrawHUD(localPly)
 	if item_active then
 		surface.SetMaterial(item_active)
 		surface.DrawTexturedRect(iconsize * 5.35, yaxis_cards + iconsize * 0, iconsize * 2.3, iconsize * 2.3)
+	end
+
+	local entity = localPly:GetEyeTrace().Entity
+	local class = IsValid(entity) and entity:GetClass()
+	if usableItems[class] then
+		draw.SimpleText("EAT", "ItemFontTip", ScrW() / 2, ScrH() / 2, Color(255, 0, 0, 200), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end
 
