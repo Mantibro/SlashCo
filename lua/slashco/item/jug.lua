@@ -1,6 +1,6 @@
 local ITEM = {}
 
-ITEM.Model = "models/slashco/items/jug.mdl"
+ITEM.Model = "models/slashco/items/smugjug.mdl"
 ITEM.Name = "Jug"
 ITEM.EntClass = "sc_jug"
 ITEM.Price = 10
