@@ -353,7 +353,7 @@ function SLASHER.OnPrimaryFire(slasher, target)
 			slasher:SetNW2Bool("SidEatingSurvCookie", false)
 			slasher:SetDemonPacified(true)
 			slasher:Freeze(false)
-			slasher:SetNW2Int("EatedCookies", slasher:SetNW2Int("EatedCookies") + 1 + SlashCo.CurRound.OfferingData.Satiation)
+			slasher:SetNW2Int("EatedCookies", slasher:GetNW2Int("EatedCookies") + 1 + SlashCo.CurRound.OfferingData.Satiation)
 			slasher.Pacification = math.random(15, 25)
 		end)
 
