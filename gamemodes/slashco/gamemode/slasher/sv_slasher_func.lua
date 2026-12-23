@@ -262,6 +262,7 @@ function SlashCo.Jumpscare(slasher, target)
 	end
 
 	slasher:Freeze(true)
+	slasher:SetInSlasherJumpscare(true)
 	slasher.KillDelayTick = slasher:SlasherValue("KillDelay", 3)
 
 	timer.Simple(slasher:SlasherValue("JumpscareDuration", 1.5), function()
@@ -280,6 +281,7 @@ function SlashCo.Jumpscare(slasher, target)
 
 		if IsValid(slasher) then
 			slasher:Freeze(false)
+			slasher:SetInSlasherJumpscare(false)
 			slasher.CurrentChaseTick = 0
 			slasher:SetCanChase(true)
 			slasher:SlasherFunction("OnKillPlayer", target)

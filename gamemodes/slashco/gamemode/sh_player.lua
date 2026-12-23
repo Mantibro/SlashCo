@@ -694,6 +694,7 @@ SetupSlashCoNetworkVar("Float", 7, "SlasherAnger")
 -- Doing it this way keeps all the Bool slots free for Slashers
 local coreFlags = {
 	"InSlasherChaseMode",
+	"InSlasherJumpscare",
 	"CanChase",
 	"CanKill",
 	"SlasherBlinded",

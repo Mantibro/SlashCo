@@ -107,17 +107,10 @@ local function stopDash(slasher)
 
 		slasher.TrollgeDashing = 0
 		slasher:SetNW2Bool("TrollgeDashFinish", true)
-
+		
 		timer.Simple(1.8, function()
 			if not IsValid(slasher) then return end
-
-			if slasher:GetNW2Bool("TrollgeDashNoHit") then
-				slasher:SetNW2Bool("TrollgeDashFinish_NoHit", true)
-			elseif slasher:GetNW2Bool("TrollgeDashHitPlayer") then
-				slasher:SetNW2Bool("TrollgeDashFinish_HitPlayer", true)
-			elseif slasher:GetNW2Bool("TrollgeDashHitWall") then
-				slasher:SetNW2Bool("TrollgeDashFinish_HitWall", true)
-			end
+			slasher:SetNW2Bool("TrollgeDashFinishAnim", true)
 		end)
 
 		timer.Simple(8, function()
@@ -125,14 +118,10 @@ local function stopDash(slasher)
 
 			slasher.TrollgeDashing = 0
 			slasher:Freeze(false)
+			slasher:SetNW2Int("TrollgeDashHit", 0)
 			slasher:SetNW2Bool("TrollgeDashFinish", false)
 			slasher:SetNW2Bool("TrollgeDashing", false)
-			slasher:SetNW2Bool("TrollgeDashNoHit", false)
-			slasher:SetNW2Bool("TrollgeDashHitPlayer", false)
-			slasher:SetNW2Bool("TrollgeDashHitWall", false)
-			slasher:SetNW2Bool("TrollgeDashFinish_NoHit", false)
-			slasher:SetNW2Bool("TrollgeDashFinish_HitPlayer", false)
-			slasher:SetNW2Bool("TrollgeDashFinish_HitWall", false)
+			slasher:SetNW2Bool("TrollgeDashFinishAnim", false)
 			slasher.ClawCooldown = 1.99
 		end)
 	end
@@ -313,14 +302,18 @@ function SLASHER.OnTickBehaviour(slasher)
 
 			slasher.TrollgeDashing = Dashing + 1
 
+			local DASH_HIT_NONE = 1
+			local DASH_HIT_PLAYER = 2
+			local DASH_HIT_WALL = 3
+
 			if target:IsValid() and not (target:GetClass() == "prop_ragdoll" or target:IsPlayer()) then
 				stopDash(slasher)
-				slasher:SetNW2Bool("TrollgeDashHitWall", true)
+				slasher:SetNW2Int("TrollgeDashHit", DASH_HIT_WALL)
 			end
 
 			if target:IsValid() and target:IsPlayer() then
 				stopDash(slasher)
-				slasher:SetNW2Bool("TrollgeDashHitPlayer", true)
+				slasher:SetNW2Int("TrollgeDashHit", DASH_HIT_PLAYER)
 
 				if target:Team() ~= TEAM_SURVIVOR then return end
 
@@ -355,7 +348,7 @@ function SLASHER.OnTickBehaviour(slasher)
 				local noHit = slasher.TrollgeDashing > 50
 				slasher.TrollgeDashSlowTicks = 0
 				stopDash(slasher)
-				slasher:SetNW2Bool(noHit and "TrollgeDashNoHit" or "TrollgeDashHitWall", true)
+				slasher:SetNW2Int("TrollgeDashHit", noHit and DASH_HIT_NONE or DASH_HIT_WALL)
 			end
 		end
 	end
@@ -674,19 +667,14 @@ function SLASHER.Animator(ply)
 	local trollge_stage2 = ply:GetNW2Bool("TrollgeStage2")
 	local trollge_slashing = ply:GetNW2Bool("TrollgeSlashing")
 	local trollge_dashing = ply:GetNW2Bool("TrollgeDashing")
-	local trollge_dashing_nohit = ply:GetNW2Bool("TrollgeDashNoHit")
-	local trollge_dashing_hitply = ply:GetNW2Bool("TrollgeDashHitPlayer")
-	local trollge_dashing_hitwall = ply:GetNW2Bool("TrollgeDashHitWall")
 	local trollge_dashend = ply:GetNW2Bool("TrollgeDashFinish")
-	local trollge_dashend_nohit = ply:GetNW2Bool("TrollgeDashFinish_NoHit")
-	local trollge_dashend_hitply = ply:GetNW2Bool("TrollgeDashFinish_HitPlayer")
-	local trollge_dashend_hitwall = ply:GetNW2Bool("TrollgeDashFinish_HitWall")
 	local trollge_swap1 = ply:GetNW2Bool("TrollgePhase1Swap")
 	local trollge_swap2 = ply:GetNW2Bool("TrollgePhase2Swap")
 	local trollge_swap_balkan = ply:GetNW2Bool("TrollgeBalkanSwap")
 	local trollge_stun = ply:GetNW2Bool("TrollgeStun")
+	local trollge_kill = ply:GetInSlasherJumpscare()
 
-	if not trollge_slashing and not trollge_swap1 and not trollge_swap2 and not trollge_swap_balkan then
+	if not trollge_slashing and not trollge_swap1 and not trollge_swap2 and not trollge_swap_balkan and not trollge_kill and not trollge_dashend and not ply.anim_special then
 		ply.anim_antispam = false
 	end
 
@@ -726,6 +714,15 @@ function SLASHER.Animator(ply)
 			ply.CalcIdeal = ACT_IDLE
 			ply.CalcSeqOverride = ply:LookupSequence("phase2_idle")
 		end
+
+		if trollge_kill then
+			ply.CalcSeqOverride = ply:LookupSequence("phase2_kill")
+
+			if not ply.anim_antispam then
+				ply:SetCycle(0)
+				ply.anim_antispam = true
+			end
+		end
 	else
 		if ply:IsOnGround() then
 			if ply:IsSprinting() then
@@ -741,46 +738,98 @@ function SLASHER.Animator(ply)
 
 		if ply:GetVelocity():Length() < 30 then
 			ply.CalcIdeal = ACT_IDLE
-			ply.CalcSeqOverride = ply:LookupSequence("phase1_idle")
+
+			if not ply.anim_special then
+				ply.CalcSeqOverride = ply:LookupSequence("phase1_idle")
+
+				if math.random(1, 500) == 1 then
+					ply.anim_special = true
+				end
+			else
+				ply.CalcSeqOverride = ply:LookupSequence("phase1_idle_special")
+
+				timer.Simple(7.5, function()
+					if not IsValid(ply) then return end
+					if not ply.anim_special then return end
+
+					ply.anim_special = false
+				end)
+
+				if not ply.anim_antispam then
+					ply:SetCycle(0)
+					ply.anim_antispam = true
+				end
+			end
+		else
+			ply.anim_special = false
+		end
+
+		if trollge_kill then
+			ply.CalcSeqOverride = ply:LookupSequence("phase1_kill")
+
+			if not ply.anim_antispam then
+				ply:SetCycle(0)
+				ply.anim_antispam = true
+			end
 		end
 	end
 
-	if trollge_swap1 and (not ply.anim_antispam) then
+	if trollge_swap1 then
 		ply.CalcSeqOverride = ply:LookupSequence("phase_swap_1")
-		ply.anim_antispam = true
+
+		if not ply.anim_antispam then
+			ply:SetCycle(0)
+			ply.anim_antispam = true
+		end
 	end
 
-	if trollge_swap2 and (not ply.anim_antispam) then
+	if trollge_swap2 then
 		ply.CalcSeqOverride = ply:LookupSequence("phase_swap_2")
-		ply.anim_antispam = true
+
+		if not ply.anim_antispam then
+			ply:SetCycle(0)
+			ply.anim_antispam = true
+		end
 	end
 
-	if trollge_swap_balkan and (not ply.anim_antispam) then
+	if trollge_swap_balkan then
 		ply.CalcSeqOverride = ply:LookupSequence("phase_swap_balkan")
-		ply.anim_antispam = true
+
+		if not ply.anim_antispam then
+			ply:SetCycle(0)
+			ply.anim_antispam = true
+		end
 	end
 
 	if trollge_dashing and not trollge_dashend then
 		ply.CalcSeqOverride = ply:LookupSequence("dash_all_loop")
 	end
 
+	local trollge_dash_hit = ply:GetNW2Int("TrollgeDashHit")
+	local trollge_dashend_loop = ply:GetNW2Bool("TrollgeDashFinishAnim")
+
 	if trollge_dashend then
-		if trollge_dashing_hitply and not trollge_dashend_hitply then
+		if trollge_dash_hit == 1 and not trollge_dashend_loop then -- hit nothing
+			ply.CalcSeqOverride = ply:LookupSequence("dash_all_hitair")
+		elseif trollge_dashend_loop then
+			ply.CalcSeqOverride = ply:LookupSequence("dash_all_loop_stun")
+		end
+
+		if trollge_dash_hit == 2 and not trollge_dashend_loop then -- hit player
 			ply.CalcSeqOverride = ply:LookupSequence("dash_all_hit")
-		elseif trollge_dashend_hitply then
+		elseif trollge_dashend_loop then
 			ply.CalcSeqOverride = ply:LookupSequence("dash_all_loop_hit")
 		end
 
-		if trollge_dashing_hitwall and not trollge_dashend_hitwall then
+		if trollge_dash_hit == 3 and not trollge_dashend_loop then -- hit wall
 			ply.CalcSeqOverride = ply:LookupSequence("dash_all_hitwall")
-		elseif trollge_dashend_hitwall then
+		elseif trollge_dashend_loop then
 			ply.CalcSeqOverride = ply:LookupSequence("dash_all_loop_stun")
 		end
 
-		if trollge_dashing_nohit and not trollge_dashend_nohit then
-			ply.CalcSeqOverride = ply:LookupSequence("dash_all_hitair")
-		elseif trollge_dashend_nohit then
-			ply.CalcSeqOverride = ply:LookupSequence("dash_all_loop_stun")
+		if not ply.anim_antispam then
+			ply:SetCycle(0)
+			ply.anim_antispam = true
 		end
 	end
 
