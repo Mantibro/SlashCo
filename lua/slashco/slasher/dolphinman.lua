@@ -318,6 +318,11 @@ function SLASHER.Animator(ply)
 	local hide = ply:GetNW2Bool("DolphinInHiding")
 	local found = ply:GetNW2Bool("DolphinFound")
 	local stun = ply:GetNW2Bool("DolphinStunned")
+	local kill = ply:GetInSlasherJumpscare()
+
+	if not stun and not kill then
+		ply.anim_antispam = false
+	end
 
 	if ply:IsOnGround() then
 		if not hunt then
@@ -339,14 +344,22 @@ function SLASHER.Animator(ply)
 		ply.CalcSeqOverride = ply:LookupSequence("found")
 	end
 
-	if stun then
-		ply.CalcSeqOverride = ply:LookupSequence("stun")
+	if kill then
+		ply.CalcSeqOverride = ply:LookupSequence("kill")
+
 		if not ply.anim_antispam then
 			ply:SetCycle(0)
 			ply.anim_antispam = true
 		end
-	else
-		ply.anim_antispam = false
+	end
+
+	if stun then
+		ply.CalcSeqOverride = ply:LookupSequence("stun")
+
+		if not ply.anim_antispam then
+			ply:SetCycle(0)
+			ply.anim_antispam = true
+		end
 	end
 
 	return ply.CalcIdeal, ply.CalcSeqOverride
