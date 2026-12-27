@@ -66,7 +66,7 @@ end
 
 function ENT:PhysicsCollide(data)
 	self:MatchaHit()
-	util.Decal("Splash.Large", data.HitPos + data.HitNormal, data.HitPos - data.HitNormal)
+	util.Decal("Matcha.Puddle", data.HitPos + data.HitNormal, data.HitPos - data.HitNormal)
 
 	if IsValid(data.HitEntity) and (data.HitEntity:IsPlayer() and data.HitEntity:Team() == TEAM_SURVIVOR) then
 		self:MatchaHit()

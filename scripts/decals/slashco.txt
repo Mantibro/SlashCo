@@ -1,0 +1,9 @@
+"CocaCola.Puddle"
+{
+	"slashco/decals/coke"	"1"
+}
+
+"Matcha.Puddle"
+{
+	"slashco/decals/matcha"	"1"
+}

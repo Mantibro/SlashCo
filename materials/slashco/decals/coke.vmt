@@ -1,0 +1,8 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "slashco/decals/coke"
+	"$decal" 1
+	"$decalscale" 1
+	"$alphatest" 1
+	"$translucent" 1
+}

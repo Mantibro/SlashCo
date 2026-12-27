@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "slashco/decals/matcha"
+	"$decal" 1
+	"$decalscale" 1
+	"$alphatest" 1
+	"$translucent" 1
+}
+

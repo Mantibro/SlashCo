@@ -32,7 +32,7 @@ function ITEM.OnUse(ply)
 
 		SlashCo.AudioSystem.PlaySound({
 			soundPath = SlashCo.AudioSystem.GetSoundFileFromSource("Weapon_Crowbar.Single"),
-			identifier = "BeerKegThrow",
+			identifier = "CocaColaThrow",
 			minDistance = 400,
 			maxDistance = 600,
 			entity = ply,
