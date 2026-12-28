@@ -28,6 +28,10 @@ SLASHER.SpeedRating = "★★★☆☆"
 SLASHER.EyeRating = "★★★☆☆"
 SLASHER.DiffRating = "★★★★★"
 
+SLASHER.AttackDistance = 137
+SLASHER.AttackSound = "slashco/slasher/cardguy/cardguy_slap.mp3"
+SLASHER.AttackDelay = 0.5
+
 local CARD_EMPTY = 0
 local CARD_BABA = 1
 local CARD_SID = 2
@@ -44,9 +48,9 @@ local function CardChances(slasher)
 		card = CARD_BABA
 	elseif chances >= 200 and chances < 300 then
 		card = CARD_SID
-	elseif chances >= 300 and chances < 350 then
+	elseif chances >= 300 and chances < 390 then
 		card = CARD_SPEED
-	elseif chances >= 350 then
+	elseif chances >= 390 then
 		card = CARD_JONKLER
 	end
 end
@@ -65,7 +69,7 @@ local function CardSwitch(slasher)
 
 	SlashCo.AudioSystem.EmitSound(slasher, "slashco/slasher/cardguy/cardguy_cardswitch.mp3")
 
-	timer.Simple(2, function()
+	timer.Simple(0.8, function()
 		if not IsValid(slasher) then return end
 		slasher:SetNW2Bool("CardguySwitching", false)
 	end)
@@ -327,24 +331,23 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetNW2Bool("CardguyTeleporting") then return end
 	if slasher:GetNW2Bool("CardguyThrowing") then return end
 	if slasher:GetNW2Bool("CardguyExecuting") then return end
+
+	local isPlayer = (IsValid(target) and target:IsPlayer())
+	local dmg = isPlayer and 5 or 50
+
+	if SlashCo.Attack(slasher, target, dmg, nil) then
+		slasher:SetNW2Bool("CardguySlap", true)
+
+		timer.Simple(0.5, function()
+			if not IsValid(slasher) then return end
+			slasher:SetNW2Bool("CardguySlap", false)
+		end)
+	end
+
+	if slasher:GetNW2Float("CardSelection") == CARD_JONKLER then return end
+
 	if not IsValid(target) then return end
-
-	local dist = SLASHER.KillDistance
-	if not target:IsPlayer() then
-		local target = slasher:TraceHullAttack(slasher:EyePos(), slasher:LocalToWorld(Vector(45, 0, 0)),
-			Vector(-30, -30, -60), Vector(30, 30, 60), 50, DMG_SLASH, 5, false)
-		return
-	end
-
-	if target:IsPlayer() and slasher:GetNW2Float("CardSelection") == CARD_JONKLER then
-		local target = slasher:TraceHullAttack(slasher:EyePos(), slasher:LocalToWorld(Vector(45, 0, 0)),
-			Vector(-30, -30, -60), Vector(30, 30, 60), 5, DMG_SLASH, 5, false)
-
-		SlashCo.AudioSystem.EmitSound(slasher, "slashco/slasher/cardguy/cardguy_slap.mp3")
-		return
-	end
-
-	if target:Team() ~= TEAM_SURVIVOR then return end
+	if not target:IsPlayer() and target:Team() ~= TEAM_SURVIVOR then return end
 	if slasher:GetPos():Distance(target:GetPos()) >= dist * 1.4 or target:GetSurvivorBeingJumpscared() then return end
 	if slasher.KillCooldown > 0.01 then return end
 
@@ -599,12 +602,13 @@ end
 function SLASHER.Animator(ply)
 	local chase = ply:GetInSlasherChaseMode() or ply:GetNW2Float("CardSelection") == CARD_JONKLER
 	local execution = ply:GetNW2Bool("CardguyExecuting")
+	local slap = ply:GetNW2Bool("CardguySlap")
 	local throwing = ply:GetNW2Bool("CardguyThrowing")
 	local teleport = ply:GetNW2Bool("CardguyTeleporting")
 	local cardswitch = ply:GetNW2Bool("CardguySwitching")
 	local stun = ply:GetNW2Bool("CardguyStunned")
 
-	if not execution and not throwing and not teleport and not cardswitch and not stun then
+	if not execution and not slap and not throwing and not teleport and not cardswitch and not stun then
 		ply.anim_antispam = false
 	end
 
@@ -635,6 +639,15 @@ function SLASHER.Animator(ply)
 		end
 	end
 
+	if slap then
+		ply.CalcSeqOverride = ply:LookupSequence("cg_slap")
+
+		if not ply.anim_antispam then
+			ply:SetCycle(0)
+			ply.anim_antispam = true
+		end
+	end
+
 	if throwing then
 		ply.CalcSeqOverride = ply:LookupSequence("cg_throw")
 
@@ -644,26 +657,26 @@ function SLASHER.Animator(ply)
 		end
 	end
 
-	--[[if teleport then
-		ply.CalcSeqOverride = ply:LookupSequence("Startle_behind")
+	if teleport then
+		ply.CalcSeqOverride = ply:LookupSequence("cg_teleport")
 
 		if not ply.anim_antispam then
 			ply:SetCycle(0)
 			ply.anim_antispam = true
 		end
-	end]]
+	end
 
-	--[[if cardswitch then
-		ply.CalcSeqOverride = ply:LookupSequence("Startle_behind")
+	if cardswitch then
+		ply.CalcSeqOverride = ply:LookupSequence("cg_card")
 
 		if not ply.anim_antispam then
 			ply:SetCycle(0)
 			ply.anim_antispam = true
 		end
-	end]]
+	end
 
 	if stun then
-		ply.CalcSeqOverride = ply:LookupSequence("Startle_behind")
+		ply.CalcSeqOverride = ply:LookupSequence("cg_stun")
 
 		if not ply.anim_antispam then
 			ply:SetCycle(0)
