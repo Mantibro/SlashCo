@@ -82,6 +82,7 @@ function SlashCo.OnSlasherSpawned(ply)
 
 	ply.ChaseActivationCooldown = 0
 	ply.KillDelayTick = 0
+	ply.AttackDelayTick = 0
 	ply.CurrentChaseTick = 0
 	
 	-- ToDo: Move away from these values, they make the code painful to read and it serves no use to have them like this.
@@ -183,6 +184,10 @@ hook.Add("Tick", "SlashCo:HandleSlasherAbilities", function()
 			slasher.KillDelayTick = slasher.KillDelayTick - FrameTime() * KILL_DELAY_SPEED
 		end
 
+		if slasher.AttackDelayTick > 0 then
+			slasher.AttackDelayTick = slasher.AttackDelayTick - FrameTime() * KILL_DELAY_SPEED
+		end
+
 		slasher:SlasherFunction("OnTickBehaviour")
 	
 		SlashCo.AddFog({
@@ -246,7 +251,7 @@ function SlashCo.Jumpscare(slasher, target)
 			135) and not target:GetSurvivorBeingJumpscared() then
 		return
 	end
-	
+
 	if slasher:SlasherFunction("CanJumpscare", target) then
 		return
 	end
@@ -289,6 +294,53 @@ function SlashCo.Jumpscare(slasher, target)
 	end)
 
 	return true
+end
+
+function SlashCo.Attack(slasher, target, damage, condition)
+	if slasher.AttackDelayTick > 0 then return end
+
+	slasher.AttackDelayTick = slasher:SlasherValue("AttackDelay")
+
+	local attackSound = slasher:SlasherValue("AttackSound")
+	if attackSound ~= "" then
+		SlashCo.AudioSystem.EmitSound(slasher, attackSound)
+	end
+
+	local forward = slasher:SlasherValue("AttackDistance", 135)
+
+	slasher:LagCompensation(true)
+	local tr = util.TraceHull({
+		start = slasher:EyePos(),
+		endpos = slasher:LocalToWorld(Vector(forward, 0, 30)),
+		maxs = Vector(forward, 0, 30),
+		mins = Vector(-forward, -0, -30),
+		filter = slasher,
+		ignoreworld = true,
+	})
+	slasher:LagCompensation(false)
+
+	target = tr.Entity
+
+	if target:IsValid() and (not target:IsPlayer() or
+		(target:Team() == TEAM_SURVIVOR and not target:GetSurvivorBeingJumpscared() and (condition or condition == nil))) then
+
+		local dmg = DamageInfo()
+		dmg:SetDamageType(DMG_SLASH)
+		dmg:SetAttacker(slasher)
+		dmg:SetInflictor(slasher)
+		dmg:SetDamage(damage)
+		dmg:SetDamageForce(Vector(1, 1, 1)) -- required or else warnings are spammed
+		dmg:SetDamagePosition(tr.HitPos) -- required or else warnings are spammed
+		target:TakeDamageInfo(dmg)
+	end
+
+	if target:IsValid() and target:IsPlayer() and target:Team() == TEAM_SURVIVOR and (condition or condition == nil) then
+		if damage >= target:Health() then
+			slasher:SlasherFunction("OnKillPlayer", target)
+		end
+
+		slasher:SlasherFunction("OnSurvivorAttacked", target)
+	end
 end
 
 function SlashCo.StopChase(slasher)

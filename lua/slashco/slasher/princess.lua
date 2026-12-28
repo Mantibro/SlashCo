@@ -35,6 +35,10 @@ SLASHER.AngerIncrease = 5
 SLASHER.AngerPassiveGain = 0.04
 SLASHER.AngerChaseGain = 0
 
+SLASHER.AttackDistance = 135
+SLASHER.AttackSound = "slashco/slasher/princess/princess_attack.mp3"
+SLASHER.AttackDelay = 2
+
 local function PlayChase(slasher)
 	local idx = math.random(1, 15)
 
@@ -98,8 +102,8 @@ function SLASHER.GetSpeed(slasher)
 end
 
 function SLASHER.OnPredictedTick(slasher)
-	local AggressionAmount = slasher:GetNW2Int("PrincessAggression")
-	slasher:SetNW2Float("PrincessAggressionChase", AggressionAmount) --chase speed increase
+	local AggressionAmount = slasher:GetNW2Int("PrincessAggression") --chase speed increase
+	slasher:SetNW2Float("PrincessAggressionChase", AggressionAmount)
 end
 
 function SLASHER.DoSound(slasher)
@@ -338,20 +342,22 @@ function SLASHER.OnTickBehaviour(slasher)
 end
 
 local function IsPlayerHoldingBaby(target, removeBaby)
-	if target:ItemValue("EntClass", false, true) == "sc_baby" then -- eat the baby >:3
-		if removeBaby then
-			SlashCo.RemoveItem(target, true)
+	if target:IsValid() and target:IsPlayer() and target:Team() == TEAM_SURVIVOR then
+		if target:ItemValue("EntClass", false, true) == "sc_baby" then -- eat the baby >:3
+			if removeBaby then
+				SlashCo.RemoveItem(target, true)
+			end
+
+			return true
 		end
 
-		return true
-	end
+		if target:ItemValue("EntClass", false, false) == "sc_baby" then -- eat the baby >:3
+			if removeBaby then
+				SlashCo.RemoveItem(target, false)
+			end
 
-	if target:ItemValue("EntClass", false, false) == "sc_baby" then -- eat the baby >:3
-		if removeBaby then
-			SlashCo.RemoveItem(target, false)
+			return true
 		end
-
-		return true
 	end
 
 	return false
@@ -520,7 +526,7 @@ function SLASHER.OnKillPlayer(slasher, target)
 	end
 end
 
-function SLASHER.OnPrimaryFire(slasher)
+function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetNW2Bool("PrincessMaulingChild") then return end
 	if slasher:GetNW2Bool("PrincessSniffing") then return end
 	if slasher:GetDemonPacified() then return end
@@ -533,15 +539,6 @@ function SLASHER.OnPrimaryFire(slasher)
 	slasher.MaulTime = CurTime()
 
 	slasher:SetNW2Bool("PrincessMaulingBase", true)
-	SlashCo.AudioSystem.PlaySound({
-		soundPath = "slashco/slasher/princess/princess_attack.mp3",
-		identifier = "PrincessAttack",
-		minDistance = 200,
-		maxDistance = 700,
-		entity = slasher,
-		volume = 1,
-		fadeIn = 0,
-	})
 
 	if slasher:IsOnGround() then
 		slasher:SetVelocity(slasher:GetForward() * (SLASHER.MaulForward + slasher.MaulBonus))
@@ -550,56 +547,8 @@ function SLASHER.OnPrimaryFire(slasher)
 	timer.Create("princessMaul_" .. slasher:UserID(), 0.05, 8, function()
 		if not IsValid(slasher) then return end
 
-		slasher:LagCompensation(true)
-		local tr = util.TraceHull({
-			start = slasher:EyePos(),
-			endpos = slasher:LocalToWorld(Vector(45, 0, 30)),
-			maxs = Vector(60, 60, 60),
-			mins = Vector(-60, -60, -60),
-			filter = slasher,
-			ignoreworld = true,
-		})
-		slasher:LagCompensation(false)
-
-		local target = tr.Entity
-		local damage = math.random(20, 35) + math.random(0, math.floor(slasher.Aggression / 4))
-
-		if target:IsValid() and (not target:IsPlayer() or (target:Team() == TEAM_SURVIVOR and not IsPlayerHoldingBaby(target, false))) then
-			local dmg = DamageInfo()
-			dmg:SetDamageType(DMG_SLASH)
-			dmg:SetAttacker(slasher)
-			dmg:SetInflictor(slasher)
-			dmg:SetDamage(damage)
-			dmg:SetDamageForce(Vector(1, 1, 1)) -- required or else warnings are spammed
-			dmg:SetDamagePosition(tr.HitPos) -- required or else warnings are spammed
-			target:TakeDamageInfo(dmg)
-		end
-
-		if target:IsValid() and target:IsPlayer() and target:Team() == TEAM_SURVIVOR then
-			if slasher.Aggression >= 30 and slasher.Aggression <= 99 then
-				if math.random(1, 100) > 59 then -- 40% chance to grab a surv
-					SlashCo.StopChase(slasher)
-
-					slasher.SurvivorDragged = target
-					slasher.SurvivorDragged:SetSurvivorDragged(true)
-					slasher.SurvivorDragged:AddSpeedEffect("princessmaul", 50, 2)
-
-					for i = 1, 100 do
-						timer.Simple(1 + (i / 10), function()
-							if not IsValid(slasher.SurvivorDragged) or not IsValid(slasher) then return end
-
-							slasher.SurvivorDragged:TakeDamage(0.3, slasher, slasher)
-						end)
-					end
-
-					slasher:SetCanChase(false)
-					slasher.PrincessCanMaul = false
-					slasher:SetNW2Bool("PrincessDraggingSurvivor", true)
-				end
-			end
-
-			SLASHER.Maul(slasher, target)
-		end
+		local dmg = (math.random(20, 35) + math.random(0, math.floor(slasher.Aggression / 4)))
+		SlashCo.Attack(slasher, target, dmg, not IsPlayerHoldingBaby(target, false))
 	end)
 
 	timer.Simple(0.7, function()
@@ -609,6 +558,38 @@ function SLASHER.OnPrimaryFire(slasher)
 			slasher:SetNW2Bool("PrincessMaulingBase", false)
 		end
 	end)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	if slasher.Aggression >= 30 and slasher.Aggression <= 99 then
+		if math.random(1, 100) > 59 then -- 40% chance to grab a surv
+			SlashCo.StopChase(slasher)
+
+			slasher.SurvivorDragged = target
+			slasher.SurvivorDragged:SetSurvivorDragged(true)
+			slasher.SurvivorDragged:AddSpeedEffect("princessmaul", 50, 2)
+
+			for i = 1, 100 do
+				timer.Simple(1 + (i / 10), function()
+					if not IsValid(slasher) then return end
+
+					if not IsValid(slasher.SurvivorDragged) then 
+						slasher:SetNW2Bool("PrincessDraggingSurvivor", false)
+						slasher.SurvivorDragged = nil
+						return
+					end
+
+					slasher.SurvivorDragged:TakeDamage(0.3, slasher, slasher)
+				end)
+			end
+
+			slasher:SetCanChase(false)
+			slasher.PrincessCanMaul = false
+			slasher:SetNW2Bool("PrincessDraggingSurvivor", true)
+		end
+	end
+
+	SLASHER.Maul(slasher, target)
 end
 
 function SLASHER.OnSecondaryFire(slasher)
