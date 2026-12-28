@@ -1,6 +1,17 @@
 "UnlitGeneric"
 {
-	"$basetexture" "slashco/ui/icons/slasher/preview/preview_americanpo"
-	"$translucent" 1
-	"$halflambert" 1
+    "$basetexture" "slashco/ui/icons/slasher/preview/preview_americanpo"
+    "$translucent" 1
+    "$halflambert" 1
+
+    "Proxies"
+    {
+        "AnimatedTexture"
+        {
+            "animatedTextureVar" "$basetexture"
+            "animatedTextureFrameNumVar" "$frame"
+            "animatedTextureFrameRate" 24
+            "animationNoWrap" 1
+        }
+    }
 }
