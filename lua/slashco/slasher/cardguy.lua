@@ -332,22 +332,23 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetNW2Bool("CardguyThrowing") then return end
 	if slasher:GetNW2Bool("CardguyExecuting") then return end
 
-	local isPlayer = (IsValid(target) and target:IsPlayer())
-	local dmg = isPlayer and 5 or 50
+	local isNotPlayer = (IsValid(target) and not target:IsPlayer())
+	local dmg = isNotPlayer and 50 or 5
 
-	if SlashCo.Attack(slasher, target, dmg, nil) then
-		slasher:SetNW2Bool("CardguySlap", true)
+	SlashCo.Attack(slasher, target, dmg, nil)
 
-		timer.Simple(0.5, function()
-			if not IsValid(slasher) then return end
-			slasher:SetNW2Bool("CardguySlap", false)
-		end)
-	end
+	slasher:SetNW2Bool("CardguySlap", true)
+	timer.Simple(0.5, function()
+		if not IsValid(slasher) then return end
+		slasher:SetNW2Bool("CardguySlap", false)
+	end)
 
 	if slasher:GetNW2Float("CardSelection") == CARD_JONKLER then return end
 
 	if not IsValid(target) then return end
-	if not target:IsPlayer() and target:Team() ~= TEAM_SURVIVOR then return end
+	if not (target:IsPlayer() and target:Team() == TEAM_SURVIVOR) then return end
+
+	local dist = SLASHER.KillDistance
 	if slasher:GetPos():Distance(target:GetPos()) >= dist * 1.4 or target:GetSurvivorBeingJumpscared() then return end
 	if slasher.KillCooldown > 0.01 then return end
 
@@ -357,7 +358,7 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	target:SetEyeAngles(Angle(0, pick_ang, 0))
 	slasher:Freeze(true)
 
-	slasher.KillDelayTick = SLASHER.KillDelay
+	slasher.KillCooldown = 5
 
 	timer.Simple(0.1, function()
 		if not IsValid(slasher) or not IsValid(target) then return end
@@ -639,13 +640,9 @@ function SLASHER.Animator(ply)
 		end
 	end
 
-	if slap then
-		ply.CalcSeqOverride = ply:LookupSequence("cg_slap")
-
-		if not ply.anim_antispam then
-			ply:SetCycle(0)
-			ply.anim_antispam = true
-		end
+	if slap and not execution and (not ply.anim_antispam) then
+		ply:AddVCDSequenceToGestureSlot(1, ply:LookupSequence("cg_slap"), 0, true)
+		ply.anim_antispam = true
 	end
 
 	if throwing then
@@ -666,13 +663,9 @@ function SLASHER.Animator(ply)
 		end
 	end
 
-	if cardswitch then
-		ply.CalcSeqOverride = ply:LookupSequence("cg_card")
-
-		if not ply.anim_antispam then
-			ply:SetCycle(0)
-			ply.anim_antispam = true
-		end
+	if cardswitch and (not ply.anim_antispam) then
+		ply:AddVCDSequenceToGestureSlot(1, ply:LookupSequence("cg_card"), 0, true)
+		ply.anim_antispam = true
 	end
 
 	if stun then
