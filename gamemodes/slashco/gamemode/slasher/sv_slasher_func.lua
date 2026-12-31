@@ -296,24 +296,21 @@ function SlashCo.Jumpscare(slasher, target)
 	return true
 end
 
-function SlashCo.Attack(slasher, target, damage, condition)
+function SlashCo.Attack(slasher, target, damage, distance, cooldown, sound, condition)
 	if slasher.AttackDelayTick > 0 then return end
 
-	slasher.AttackDelayTick = slasher:SlasherValue("AttackDelay")
+	slasher.AttackDelayTick = cooldown or 0
 
-	local attackSound = slasher:SlasherValue("AttackSound")
-	if attackSound ~= "" then
-		SlashCo.AudioSystem.EmitSound(slasher, attackSound)
-	end
+	local snd = (sound == "" and "slashco/slasher/trollge/trollge_swing.mp3") or sound
+	SlashCo.AudioSystem.EmitSound(slasher, snd)
 
-	local forward = slasher:SlasherValue("AttackDistance", 135)
-
+	local dist = distance or 137
 	slasher:LagCompensation(true)
 	local tr = util.TraceHull({
 		start = slasher:EyePos(),
-		endpos = slasher:LocalToWorld(Vector(forward, 0, 30)),
-		maxs = Vector(forward, 0, 30),
-		mins = Vector(-forward, -0, -30),
+		endpos = slasher:LocalToWorld(Vector(dist, 0, 30)),
+		maxs = Vector(dist, 0, 30),
+		mins = Vector(-dist, -0, -30),
 		filter = slasher,
 		ignoreworld = true,
 	})
@@ -321,21 +318,23 @@ function SlashCo.Attack(slasher, target, damage, condition)
 
 	target = tr.Entity
 
+	local dmg = damage or 50
+	local cnd = (condition or condition == nil)
 	if target:IsValid() and (not target:IsPlayer() or
-		(target:Team() == TEAM_SURVIVOR and not target:GetSurvivorBeingJumpscared() and (condition or condition == nil))) then
+		(target:Team() == TEAM_SURVIVOR and not target:GetSurvivorBeingJumpscared() and cnd) then
 
-		local dmg = DamageInfo()
-		dmg:SetDamageType(DMG_SLASH)
-		dmg:SetAttacker(slasher)
-		dmg:SetInflictor(slasher)
-		dmg:SetDamage(damage)
-		dmg:SetDamageForce(Vector(1, 1, 1)) -- required or else warnings are spammed
-		dmg:SetDamagePosition(tr.HitPos) -- required or else warnings are spammed
-		target:TakeDamageInfo(dmg)
+		local dmgInf = DamageInfo()
+		dmgInf:SetDamageType(DMG_SLASH)
+		dmgInf:SetAttacker(slasher)
+		dmgInf:SetInflictor(slasher)
+		dmgInf:SetDamage(dmg)
+		dmgInf:SetDamageForce(Vector(1, 1, 1)) -- required or else warnings are spammed
+		dmgInf:SetDamagePosition(tr.HitPos) -- required or else warnings are spammed
+		target:TakeDamageInfo(dmgInf)
 	end
 
-	if target:IsValid() and target:IsPlayer() and target:Team() == TEAM_SURVIVOR and (condition or condition == nil) then
-		if damage >= target:Health() then
+	if target:IsValid() and target:IsPlayer() and target:Team() == TEAM_SURVIVOR and cnd then
+		if dmg >= target:Health() then
 			slasher:SlasherFunction("OnKillPlayer", target)
 		end
 

@@ -34,10 +34,8 @@ SLASHER.MaulingSpeed = 30 -- Speed when dragging a survivor.
 SLASHER.AngerIncrease = 5
 SLASHER.AngerPassiveGain = 0.04
 SLASHER.AngerChaseGain = 0
-
-SLASHER.AttackDistance = 135
-SLASHER.AttackSound = "slashco/slasher/princess/princess_attack.mp3"
-SLASHER.AttackDelay = 2
+SLASHER.MaulDistance = 135
+SLASHER.MaulDelay = 2
 
 local function PlayChase(slasher)
 	local idx = math.random(1, 15)
@@ -547,8 +545,16 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	timer.Create("princessMaul_" .. slasher:UserID(), 0.05, 8, function()
 		if not IsValid(slasher) then return end
 
-		local dmg = (math.random(20, 35) + math.random(0, math.floor(slasher.Aggression / 4)))
-		SlashCo.Attack(slasher, target, dmg, not IsPlayerHoldingBaby(target, false))
+		local damage = (math.random(20, 35) + math.random(0, math.floor(slasher.Aggression / 4)))
+		SlashCo.Attack(
+			slasher,
+			target,
+			damage,
+			SLASHER.MaulDistance,
+			SLASHER.MaulDelay,
+			"slashco/slasher/princess/princess_attack.mp3",
+			not IsPlayerHoldingBaby(target, false)
+		)
 	end)
 
 	timer.Simple(0.7, function()
