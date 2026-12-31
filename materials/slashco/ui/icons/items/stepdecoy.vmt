@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+	"$basetexture" "slashco/ui/icons/items/stepdecoy"
+	"$alphatest" 1
+	"$halflambert" 1
+}

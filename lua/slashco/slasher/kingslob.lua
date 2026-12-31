@@ -733,16 +733,16 @@ function SLASHER.InitHud(_, hud)
 end
 
 local item_material = {
-	[0] = Material("slashco_hud_ext_icons/icons/items/unknown"),
-	[1] = Material("slashco_hud_ext_icons/icons/items/burger"),
-	[2] = Material("slashco_hud_ext_icons/icons/items/mayonnaise"),
-	[3] = Material("slashco_hud_ext_icons/icons/items/jellocup"),
-	[4] = Material("slashco_hud_ext_icons/icons/items/costcopizza"),
-	[5] = Material("slashco_hud_ext_icons/icons/items/cookie"),
-	[6] = Material("slashco_hud_ext_icons/icons/items/soda"),
-	[7] = Material("slashco_hud_ext_icons/icons/items/labmeat"),
-	[8] = Material("slashco_hud_ext_icons/icons/items/orange"),
-	[9] = Material("slashco_hud_ext_icons/icons/items/hotdog")
+	[0] = Material("slashco/ui/icons/items/unknown"),
+	[1] = Material("slashco/ui/icons/items/burger"),
+	[2] = Material("slashco/ui/icons/items/mayonnaise"),
+	[3] = Material("slashco/ui/icons/items/jellocup"),
+	[4] = Material("slashco/ui/icons/items/costcopizza"),
+	[5] = Material("slashco/ui/icons/items/cookie"),
+	[6] = Material("slashco/ui/icons/items/soda"),
+	[7] = Material("slashco/ui/icons/items/labmeat"),
+	[8] = Material("slashco/ui/icons/items/orange"),
+	[9] = Material("slashco/ui/icons/items/hotdog")
 }
 
 local usableItems = {

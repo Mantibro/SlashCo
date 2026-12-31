@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+	"$basetexture" "slashco/ui/icons/items/milkjug"
+	"$alphatest" 1
+	"$halflambert" 1
+}
