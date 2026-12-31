@@ -319,6 +319,12 @@ function ENT:CheckProgress(dontFailStart)
 			volume = 1,
 			fadeIn = 0,
 		})
+
+		self:SetNW2Bool("GeneratorNoise", true)
+		timer.Simple(5, function()
+			if not IsValid(self) then return end
+			self:SetNW2Bool("GeneratorNoise", false)
+		end)
 	end
 end
 

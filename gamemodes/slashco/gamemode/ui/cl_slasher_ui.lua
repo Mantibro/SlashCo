@@ -12,6 +12,7 @@
 --local SlashID = 0
 
 local BeaconIcon = Material("slashco/ui/slasher_beacon")
+local GeneratorIcon = Material("slashco/ui/slasher_generator")
 hook.Add("SlashCo:DrawHUD", "BaseSlasherHUD", function()
 	local ply = GameData.LocalPlayer
 
@@ -35,9 +36,9 @@ hook.Add("SlashCo:DrawHUD", "BaseSlasherHUD", function()
 	end
 
 	--Activating the Beacon
-	for _, v in ipairs(SlashCo.FindByClass("sc_activebeacon")) do
-		if IsValid(v) and v:GetArmingBeacon() then
-			local pos = v:GetPos():ToScreen()
+	for _, beacon in ipairs(SlashCo.FindByClass("sc_activebeacon")) do
+		if IsValid(beacon) and beacon:GetArmingBeacon() then
+			local pos = beacon:GetPos():ToScreen()
 			if pos.visible then
 				surface.SetMaterial(BeaconIcon)
 				surface.DrawTexturedRect(pos.x - ScrW() / 32, pos.y - ScrW() / 32, ScrW() / 16, ScrW() / 16)
@@ -47,6 +48,16 @@ hook.Add("SlashCo:DrawHUD", "BaseSlasherHUD", function()
 					ScrH() / 1.5, Color(255, 0, 0, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
 			draw.SimpleText(SlashCo.Language("beacon_destroy"), "ItemFontTip", ScrW() / 2, ScrH() / 1.45, Color(255, 0, 0, 255),
 					TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
+		end
+	end
+
+	for _, gen in ipairs(SlashCo.FindByClass("sc_generator")) do
+		if IsValid(gen) and gen:GetNW2Bool("GeneratorNoise") then
+			local pos = gen:GetPos():ToScreen()
+			if pos.visible then
+				surface.SetMaterial(GeneratorIcon)
+				surface.DrawTexturedRect(pos.x - ScrW() / 32, pos.y - ScrW() / 32, ScrW() / 16, ScrW() / 16)
+			end
 		end
 	end
 
