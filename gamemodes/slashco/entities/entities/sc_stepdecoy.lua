@@ -113,3 +113,10 @@ function ENT:Think()
 	self:NextThink(CurTime())
 	return true
 end
+
+function ENT:Use(activator)
+	if activator:Team() ~= TEAM_SLASHER then return end
+
+	SlashCo.AudioSystem.EmitSound(self:GetPos(), "physics/body/body_medium_break" .. math.random(2, 4) .. ".wav")
+	self:Remove()
+end
