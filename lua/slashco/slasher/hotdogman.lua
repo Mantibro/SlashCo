@@ -244,64 +244,15 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	timer.Simple(0.3, function()
 		if not IsValid(slasher) then return end
 
-		SlashCo.AudioSystem.PlaySound({
-			soundPath = "slashco/slasher/trollge/trollge_swing.mp3",
-			identifier = "HDMSwing",
-			minDistance = 600,
-			maxDistance = 800,
-			entity = slasher,
-			volume = 1,
-			fadeIn = 0,
-		})
-
-		slasher:LagCompensation(true)
-		local tr = util.TraceHull({
-			start = slasher:EyePos(),
-			endpos = slasher:LocalToWorld(Vector(50, 0, 50)),
-			maxs = Vector(35, 45, 60),
-			mins = Vector(-35, -45, -60),
-			filter = slasher,
-			ignoreworld = true,
-		})
-		slasher:LagCompensation(false)
-
-		local target = tr.Entity
-		if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-			local dmg = DamageInfo()
-			dmg:SetDamageType(DMG_SLASH)
-			dmg:SetAttacker(slasher)
-			dmg:SetInflictor(slasher)
-			dmg:SetDamage(40)
-			dmg:SetDamageForce(Vector(1, 1, 1))
-			dmg:SetDamagePosition(tr.HitPos)
-			target:TakeDamageInfo(dmg)
-		end
-
-		if not target:IsValid() then return end
-
-		if (target:IsPlayer() and target:Team() == TEAM_SURVIVOR) or target:GetClass() == "prop_ragdoll" then
-			local o = Vector(0, 0, 0)
-
-			if (target:IsPlayer() and target:Team() == TEAM_SURVIVOR) then
-				o = Vector(0, 0, 50)
-			end
-
-			local vPoint = target:GetPos() + o
-			local bloodfx = EffectData()
-			bloodfx:SetOrigin(vPoint)
-			util.Effect("BloodImpact", bloodfx)
-
-			local idx = math.random(1, 2)
-			SlashCo.AudioSystem.PlaySound({
-				soundPath = "slashco/slasher/borgmire/borgmire_hit" .. idx .. ".mp3",
-				identifier = "SurvivorHitHotdog" .. idx,
-				minDistance = 600,
-				maxDistance = 800,
-				entity = target,
-				volume = 1,
-				fadeIn = 0,
-			})
-		end
+		SlashCo.Attack(
+			slasher,
+			target,
+			40, -- damage
+			50, -- distance
+			1, -- cooldown
+			"slashco/slasher/trollge/trollge_swing.mp3",
+			nil
+		)
 	end)
 
 	timer.Simple(0.05, function()
@@ -315,6 +266,24 @@ function SLASHER.OnPrimaryFire(slasher, target)
 			slasher:SetNW2Bool("HotdogPunch", false)
 		end)
 	end)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	local o = Vector(0, 0, 50)
+	local vPoint = target:GetPos() + o
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	local idx = math.random(1, 2)
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "slashco/slasher/borgmire/borgmire_hit" .. idx .. ".mp3",
+		identifier = "SurvivorHitHotdog" .. idx,
+		minDistance = 600,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+	})
 end
 
 function SLASHER.OnSecondaryFire(slasher)

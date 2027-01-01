@@ -336,7 +336,6 @@ function SLASHER.OnPrimaryFire(slasher, target)
 		maxDistance = 600,
 		entity = slasher,
 		volume = 1,
-		fadeIn = 0,
 	})
 
 	timer.Simple(0.5, function()
@@ -348,54 +347,15 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	timer.Simple(1.0, function()
 		if not IsValid(slasher) then return end
 
-		slasher:LagCompensation(true)
-		local tr = util.TraceHull({
-			start = slasher:EyePos(),
-			endpos = slasher:LocalToWorld(Vector(45, 0, 30)),
-			maxs = Vector(40, 40, 60),
-			mins = Vector(-40, -40, -60),
-			filter = slasher,
-			ignoreworld = true,
-		})
-		slasher:LagCompensation(false)
-
-		local target = tr.Entity
-		local damage = 20
-
-		if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-			local dmg = DamageInfo()
-			dmg:SetDamageType(DMG_SLASH)
-			dmg:SetAttacker(slasher)
-			dmg:SetInflictor(slasher)
-			dmg:SetDamage(damage)
-			dmg:SetDamageForce(Vector(1, 1, 1))
-			dmg:SetDamagePosition(tr.HitPos)
-			target:TakeDamageInfo(dmg)
-
-			if target:IsPlayer() and target:Team() == TEAM_SURVIVOR then
-				target:AddSpeedEffect("poattack", 200, 2)
-				timer.Simple(8, function()
-					if not IsValid(target) then return end
-					target:RemoveSpeedEffect("poattack")
-				end)
-			end
-
-			local vPoint = target:GetPos()
-			local bloodfx = EffectData()
-			bloodfx:SetOrigin(vPoint)
-			util.Effect("BloodImpact", bloodfx)
-
-			local idx = math.random(1, 2)
-			SlashCo.AudioSystem.PlaySound({
-				soundPath = "slashco/slasher/borgmire/borgmire_hit" .. idx .. ".mp3",
-				identifier = "SurvivorHitPo" .. idx,
-				minDistance = 600,
-				maxDistance = 800,
-				entity = target,
-				volume = 1,
-				fadeIn = 0,
-			})
-		end
+		SlashCo.Attack(
+			slasher,
+			target,
+			20, -- damage
+			60, -- distance
+			1, -- cooldown
+			"slashco/slasher/trollge/trollge_swing.mp3",
+			nil
+		)
 	end)
 
 	timer.Simple(0.05, function()
@@ -409,6 +369,29 @@ function SLASHER.OnPrimaryFire(slasher, target)
 			slasher:SetNW2Bool("AmericanpoAttack", false)
 		end)
 	end)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	target:AddSpeedEffect("poattack", 200, 2)
+	timer.Simple(8, function()
+		if not IsValid(target) then return end
+		target:RemoveSpeedEffect("poattack")
+	end)
+
+	local vPoint = target:GetPos()
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	local idx = math.random(1, 2)
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "slashco/slasher/borgmire/borgmire_hit" .. idx .. ".mp3",
+		identifier = "SurvivorHitPo" .. idx,
+		minDistance = 600,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+	})
 end
 
 local function AimShotgun(slasher)

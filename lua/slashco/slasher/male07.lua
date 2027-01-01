@@ -204,65 +204,19 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	timer.Simple(0.5, function()
 		if not IsValid(slasher) then return end
 
-		SlashCo.AudioSystem.PlaySound({
-			soundPath = "slashco/slasher/trollge/trollge_swing.mp3",
-			identifier = "Male07Swing",
-			minDistance = 600,
-			maxDistance = 800,
-			entity = slasher,
-			volume = 1,
-			fadeIn = 0,
-		})
+		local damage = SLASHER.PrimaryDamage
+		SlashCo.Attack(
+			slasher,
+			target,
+			damage, -- damage
+			50, -- distance
+			1, -- cooldown
+			"slashco/slasher/trollge/trollge_swing.mp3",
+			nil
+		)
 
-		if SERVER then
-			slasher:LagCompensation(true)
-			local tr = util.TraceHull({
-				start = slasher:EyePos(),
-				endpos = slasher:LocalToWorld(Vector(45, 0, 60)),
-				maxs = Vector(30, 40, 60),
-				mins = Vector(-30, -40, -60),
-				filter = slasher,
-				ignoreworld = true,
-			})
-			slasher:LagCompensation(false)
-
-			local target = tr.Entity
-			local damage = SLASHER.PrimaryDamage
-
-			if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-				local dmg = DamageInfo()
-				dmg:SetDamageType(DMG_SLASH)
-				dmg:SetAttacker(slasher)
-				dmg:SetInflictor(slasher)
-				dmg:SetDamage(damage)
-				dmg:SetDamageForce(Vector(1, 1, 1))
-				dmg:SetDamagePosition(tr.HitPos)
-				target:TakeDamageInfo(dmg)
-			end
-
-			if not target:IsValid() then return end
-
-			if target:IsPlayer() then
-				if target:Team() ~= TEAM_SURVIVOR then return end
-
-				local vPoint = target:GetPos() + Vector(0, 0, 50)
-				local bloodfx = EffectData()
-				bloodfx:SetOrigin(vPoint)
-				util.Effect("BloodImpact", bloodfx)
-
-				SlashCo.AudioSystem.PlaySound({
-					soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
-					identifier = "SurvivorHitMale07",
-					minDistance = 600,
-					maxDistance = 800,
-					entity = target,
-					volume = 1,
-					fadeIn = 0,
-				})
-			end
-
-			SlashCo.BustDoor(slasher, target, 30000)
-		end
+		local target2 = slasher:GetEyeTrace().Entity
+		SlashCo.BustDoor(slasher, target2, 30000)
 	end)
 
 	timer.Simple(0.1, function()
@@ -276,6 +230,22 @@ function SLASHER.OnPrimaryFire(slasher, target)
 			slasher:SetNW2Bool("Male07Slashing", false)
 		end)
 	end)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	local vPoint = target:GetPos() + Vector(0, 0, 50)
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
+		identifier = "SurvivorHitMale07",
+		minDistance = 600,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+	})
 end
 
 function SLASHER.OnSecondaryFire(slasher)

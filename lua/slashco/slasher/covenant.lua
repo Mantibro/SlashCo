@@ -13,7 +13,7 @@ SLASHER.Model = "models/slashco/slashers/covenant/covenant.mdl"
 SLASHER.GasCanMod = 0
 SLASHER.KillDelay = 3
 SLASHER.ProwlSpeed = 150
-SLASHER.ChaseSpeed = 297
+SLASHER.ChaseSpeed = 320
 SLASHER.Perception = 1.0
 SLASHER.Eyesight = 3
 SLASHER.KillDistance = 137
@@ -29,18 +29,18 @@ SLASHER.ProTip = "Covenant_tip"
 SLASHER.SpeedRating = "★★★★☆"
 SLASHER.EyeRating = "★★☆☆☆"
 SLASHER.DiffRating = "★★★☆☆"
-SLASHER.RockProwlIncrease = 25
-SLASHER.RockChaseDecrease = 22
+SLASHER.RockProwlIncrease = 50
+SLASHER.RockChaseDecrease = 20
 
 function SLASHER.OnBalanceForPlayers(totalSurvivors, additionalSurvivors)
 	SLASHER.ChaseDuration = 15.0 + (2 * additionalSurvivors)
 
 	if additionalSurvivors > 0 then
 		SLASHER.ProwlSpeed = 150 + (3 * additionalSurvivors)
-		SLASHER.ChaseSpeed = 297 + (0.5 * additionalSurvivors)
+		SLASHER.ChaseSpeed = 320 + (0.5 * additionalSurvivors)
 
 		SLASHER.RockProwlIncrease = 25 + (0.5 * additionalSurvivors)
-		SLASHER.RockChaseDecrease = 22 - (0.5 * additionalSurvivors)
+		SLASHER.RockChaseDecrease = 20 - (0.5 * additionalSurvivors)
 	end
 end
 

@@ -28,10 +28,6 @@ SLASHER.SpeedRating = "★★★☆☆"
 SLASHER.EyeRating = "★★★☆☆"
 SLASHER.DiffRating = "★★★★★"
 
-SLASHER.AttackDistance = 137
-SLASHER.AttackSound = "slashco/slasher/cardguy/cardguy_slap.mp3"
-SLASHER.AttackDelay = 0.5
-
 local CARD_EMPTY = 0
 local CARD_BABA = 1
 local CARD_SID = 2
@@ -333,9 +329,16 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetNW2Bool("CardguyExecuting") then return end
 
 	local isNotPlayer = (IsValid(target) and not target:IsPlayer())
-	local dmg = isNotPlayer and 50 or 5
-
-	SlashCo.Attack(slasher, target, dmg, nil)
+	local damage = isNotPlayer and 50 or 5
+	SlashCo.Attack(
+		slasher,
+		target,
+		damage, -- damage
+		70, -- distance
+		0.5, -- cooldown
+		"slashco/slasher/cardguy/cardguy_slap.mp3",
+		nil
+	)
 
 	slasher:SetNW2Bool("CardguySlap", true)
 	timer.Simple(0.5, function()

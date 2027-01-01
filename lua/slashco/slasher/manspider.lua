@@ -402,65 +402,22 @@ function SLASHER.OnPrimaryFire(slasher, target)
 
 	slasher.KillDelayTick = SLASHER.KillDelay
 
-	SlashCo.AudioSystem.PlaySound({
-		soundPath = "slashco/slasher/manspider/manspider_bite.mp3",
-		identifier = "ManspiderBite",
-		minDistance = 600,
-		maxDistance = 800,
-		entity = slasher,
-		volume = 1,
-		fadeIn = 0,
-	})
-
 	timer.Simple(0.3, function()
 		if not IsValid(slasher) then return end
 
-		slasher:LagCompensation(true)
-		local tr = util.TraceHull({
-			start = slasher:EyePos(),
-			endpos = slasher:LocalToWorld(Vector(50, 0, 50)),
-			maxs = Vector(60, 60, 60),
-			mins = Vector(-60, -60, -60),
-			filter = slasher,
-			ignoreworld = true,
-		})
-		slasher:LagCompensation(false)
-
-		local target = tr.Entity
 		local damage = 10 + (SlashCo.GetSlasherAnger(slasher) / 5)
+		SlashCo.Attack(
+			slasher,
+			target,
+			damage, -- damage
+			50, -- distance
+			1, -- cooldown
+			"slashco/slasher/manspider/manspider_bite.mp3",
+			nil
+		)
 
-		if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-			local dmg = DamageInfo()
-			dmg:SetDamageType(DMG_SLASH)
-			dmg:SetAttacker(slasher)
-			dmg:SetInflictor(slasher)
-			dmg:SetDamage(damage)
-			dmg:SetDamageForce(Vector(1, 1, 1))
-			dmg:SetDamagePosition(tr.HitPos)
-			target:TakeDamageInfo(dmg)
-
-			SlashCo.BustDoor(slasher, target, 60000)
-		end
-
-		if target:IsPlayer() and target:Team() == TEAM_SURVIVOR then
-			SLASHER.HandleDOT(slasher, target)
-
-			local o = Vector(0, 0, 50)
-			local vPoint = target:GetPos() + o
-			local bloodfx = EffectData()
-			bloodfx:SetOrigin(vPoint)
-			util.Effect("BloodImpact", bloodfx)
-
-			SlashCo.AudioSystem.PlaySound({
-				soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
-				identifier = "SurvivorBited",
-				minDistance = 600,
-				maxDistance = 800,
-				entity = target,
-				volume = 1,
-				fadeIn = 0,
-			})
-		end
+		local target2 = slasher:GetEyeTrace().Entity
+		slasher:SlamDoor(target2)
 	end)
 
 	timer.Simple(0.05, function()
@@ -473,6 +430,24 @@ function SLASHER.OnPrimaryFire(slasher, target)
 			slasher:SetNW2Bool("ManspiderBite", false)
 		end)
 	end)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	SLASHER.HandleDOT(slasher, target)
+
+	local vPoint = target:GetPos() + Vector(0, 0, 50)
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
+		identifier = "SurvivorBited",
+		minDistance = 600,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+	})
 end
 
 function SLASHER.OnSecondaryFire(slasher)

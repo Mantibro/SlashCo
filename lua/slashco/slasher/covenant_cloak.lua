@@ -7,8 +7,8 @@ SLASHER.IsSelectable = false
 SLASHER.Model = "models/slashco/slashers/covenant/cloak.mdl"
 SLASHER.GasCanMod = 0
 SLASHER.KillDelay = 3
-SLASHER.ProwlSpeed = 150
-SLASHER.ChaseSpeed = 275
+SLASHER.ProwlSpeed = 200
+SLASHER.ChaseSpeed = 297
 SLASHER.Perception = 1.0
 SLASHER.Eyesight = 5
 SLASHER.KillDistance = 137
@@ -29,8 +29,8 @@ function SLASHER.OnBalanceForPlayers(totalSurvivors, additionalSurvivors)
 	SLASHER.ChaseDuration = 9.0 + (2 * additionalSurvivors)
 
 	if additionalSurvivors > 0 then
-		SLASHER.ProwlSpeed = 150 + (3 * additionalSurvivors)
-		SLASHER.ChaseSpeed = 275 + (0.5 * additionalSurvivors)
+		SLASHER.ProwlSpeed = 200 + (3 * additionalSurvivors)
+		SLASHER.ChaseSpeed = 297 + (0.5 * additionalSurvivors)
 	end
 end
 

@@ -259,28 +259,26 @@ end
 function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetDemonPacified() then return end
 	if slasher:GetNW2Bool("KingslobStunned") then return end
-	if slasher:GetPos():Distance(target:GetPos()) >= SLASHER.KillDistance then return end
 
 	if not slasher:GetNW2Bool("KingslobCanKill") then
 		if slasher.PushCooldown > 0.01 then return end
-		if not IsValid(target) then return end
 
 		slasher.PushCooldown = 2.5
 		slasher:SetNW2Bool("KingslobPush", true)
 
-		slasher:LagCompensation(true)
-		local target = slasher:TraceHullAttack(slasher:EyePos(), slasher:LocalToWorld(Vector(50, 0, 50)),
-			Vector(-35, -45, -60), Vector(35, 45, 60), SLASHER.PushDamage, DMG_SLASH, 5, false)
-		slasher:LagCompensation(false)
+		local damage = SLASHER.PushDamage
+		SlashCo.Attack(
+			slasher,
+			target,
+			damage, -- damage
+			50, -- distance
+			1, -- cooldown
+			"slashco/slasher/cardguy/cardguy_slap.mp3",
+			nil
+		)
 
-		SlashCo.AudioSystem.EmitSound(slasher, "slashco/slasher/cardguy/cardguy_slap.mp3")
-
-		slasher:SlamDoor(target)
-
-		if target:IsPlayer() and target:Team() == TEAM_SURVIVOR then
-			target:SetVelocity((slasher:GetForward() * 500) + Vector(0, 0, 300))
-			SlashCo.AddSlasherAnger(slasher, 1)
-		end
+		local target2 = slasher:GetEyeTrace().Entity
+		slasher:SlamDoor(target2)
 
 		timer.Simple(0.9, function()
 			if not IsValid(slasher) then return end
@@ -292,6 +290,11 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	end
 
 	SlashCo.Jumpscare(slasher, target)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	target:SetVelocity((slasher:GetForward() * 500) + Vector(0, 0, 300))
+	SlashCo.AddSlasherAnger(slasher, 1)
 end
 
 function SLASHER.OnSecondaryFire(slasher)

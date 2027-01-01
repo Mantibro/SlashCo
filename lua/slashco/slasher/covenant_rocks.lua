@@ -7,8 +7,8 @@ SLASHER.IsSelectable = false
 SLASHER.Model = "models/slashco/slashers/covenant/rocks.mdl"
 SLASHER.GasCanMod = 0
 SLASHER.KillDelay = 3
-SLASHER.ProwlSpeed = 150
-SLASHER.ChaseSpeed = 275
+SLASHER.ProwlSpeed = 200
+SLASHER.ChaseSpeed = 297
 SLASHER.Perception = 1.0
 SLASHER.Eyesight = 3
 SLASHER.KillDistance = 137
@@ -29,8 +29,8 @@ function SLASHER.OnBalanceForPlayers(totalSurvivors, additionalSurvivors)
 	SLASHER.ChaseDuration = 9.0 + (2 * additionalSurvivors)
 
 	if additionalSurvivors > 0 then
-		SLASHER.ProwlSpeed = 150 + (3 * additionalSurvivors)
-		SLASHER.ChaseSpeed = 275 + (0.5 * additionalSurvivors)
+		SLASHER.ProwlSpeed = 200 + (3 * additionalSurvivors)
+		SLASHER.ChaseSpeed = 297 + (0.5 * additionalSurvivors)
 	end
 end
 
@@ -51,48 +51,41 @@ function SLASHER.OnTickBehaviour(slasher)
 end
 
 function SLASHER.OnPrimaryFire(slasher, target)
-	if not slasher:GetInSlasherChaseMode() then return end
-	if not IsValid(target) or not target:IsPlayer() then return end
-	if target:Team() ~= TEAM_SURVIVOR then return end
-	if slasher:GetPos():Distance(target:GetPos()) > 137 then return end
 	if slasher.ShockCooldown > 0.01 then return end
 
 	slasher.ShockCooldown = 2
 
-	timer.Simple(0.3, function()
-		if not IsValid(slasher) then return end
+	SlashCo.Attack(
+		slasher,
+		target,
+		25, -- damage
+		100, -- distance
+		1.9, -- cooldown
+		"ambient/energy/spark1.wav",
+		nil
+	)
+end
 
-		if SERVER then
-			slasher:LagCompensation(true)
-			local target1 = slasher:TraceHullAttack(slasher:EyePos(), slasher:LocalToWorld(Vector(137, 0, 0)),
-				Vector(-30, -30, -60), Vector(30, 30, 60), 25, DMG_SLASH, 5, false)
-			slasher:LagCompensation(false)
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	local idx = tostring(math.random(1, 6))
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "ambient/energy/spark" .. idx .. ".wav",
+		identifier = "CovenantRocksHit",
+		minDistance = 400,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+		fadeIn = 0,
+	})
 
-			if target1:IsPlayer() then
-				if target1:Team() ~= TEAM_SURVIVOR then return end
+	local vPoint = slasher:GetBonePosition(slasher:LookupBone("Hand.R"))
+	local tr = slasher:GetEyeTrace()
+	local lightning = EffectData()
 
-				local idx = tostring(math.random(1, 6))
-				SlashCo.AudioSystem.PlaySound({
-					soundPath = "ambient/energy/spark" .. idx .. ".wav",
-					identifier = "CovenantRocksHit",
-					minDistance = 400,
-					maxDistance = 800,
-					entity = target1,
-					volume = 1,
-					fadeIn = 0,
-				})
-
-				local vPoint = slasher:GetBonePosition(slasher:LookupBone("Hand.R"))
-				local tr = slasher:GetEyeTrace()
-				local lightning = EffectData()
-
-				lightning:SetOrigin(tr.HitPos)
-				lightning:SetStart(vPoint)
-				lightning:SetEntity(target1)
-				util.Effect("rocks_lightning", lightning)
-			end
-		end
-	end)
+	lightning:SetOrigin(tr.HitPos)
+	lightning:SetStart(vPoint)
+	lightning:SetEntity(target)
+	util.Effect("rocks_lightning", lightning)
 end
 
 function SLASHER.Animator(ply)
@@ -135,8 +128,6 @@ function SLASHER.InitHud(_, hud)
 	hud:SetTitle("CovenantRocks")
 
 	hud:AddControl("LMB", "shock", Material("slashco/ui/icons/slasher/unknown"))
-	hud:UntieControl("LMB")
-	hud:TieControlVisible("LMB", "InSlasherChaseMode")
 end
 
 local cloakNoticeIcon = Material("slashco/ui/particle/icon_survey")
@@ -149,7 +140,7 @@ function SLASHER.DrawHUD(localPly)
 		if survivor:GetMarkedByCloaks() then
 			local pos = survivor:WorldSpaceCenter():ToScreen()
 
-		if pos.visible then
+			if pos.visible then
 				surface.SetDrawColor(255, 255, 255, 60)
 				surface.SetMaterial(cloakNoticeIcon)
 				surface.DrawTexturedRect(pos.x - ScrW() / 32, pos.y - ScrW() / 32, ScrW() / 16, ScrW() / 16)

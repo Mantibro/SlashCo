@@ -276,14 +276,10 @@ function SLASHER.OnTickBehaviour(slasher)
 	slasher:SetPerception(perception_final)
 end
 
-hook.Add("PlayerDeath", "AbomignatCountKills", function(victim, _, attacker)
-	timer.Remove("AbomignatHit_" .. victim:UserID())
-	if not IsValid(attacker) then return end
-
-	if victim:Team() ~= TEAM_SLASHER and attacker.GetNW2String and attacker:GetNW2String("Slasher") == "Abomignat" then
-		attacker.AbomignatKills = (attacker.AbomignatKills or 0) + 1
-	end
-end)
+function SLASHER.OnKillPlayer(slasher, target)
+	timer.Remove("AbomignatHit_" .. target:UserID())
+	slasher.AbomignatKills = slasher.AbomignatKills + 1
+end
 
 function SLASHER.HandleDOT(slasher, target)
 	target.AbomignatProcs = target.AbomignatProcs or 3
@@ -327,7 +323,7 @@ function SLASHER.HandleDOT(slasher, target)
 	target.AbomignatProcs = target.AbomignatProcs + 3
 end
 
-function SLASHER.OnPrimaryFire(slasher)
+function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetNW2Bool("AbomignatCrawling") then return end
 	if slasher:GetNW2Bool("AbomignatCrouch") then return end
 	if slasher:GetNW2Bool("AbomignatSlashing") then return end
@@ -342,45 +338,22 @@ function SLASHER.OnPrimaryFire(slasher)
 	slasher:SlasherHudFunc("ShakeControl", "LMB")
 
 	local function SlashFinish()
-		SlashCo.AudioSystem.PlaySound({
-			soundPath = "slashco/slasher/abomignat/abomignat_swing.wav",
-			identifier = "AbomignatSwing",
-			minDistance = 600,
-			maxDistance = 800,
-			entity = slasher,
-			volume = 1,
-			fadeIn = 0,
-		})
-
 		slasher:Freeze(true)
 		slasher.ForwardCharge = 0
 
-		slasher:LagCompensation(true)
-		local tr = util.TraceHull({
-			start = slasher:EyePos(),
-			endpos = slasher:LocalToWorld(Vector(55, 0, 0)),
-			maxs = Vector(60, 60, 60),
-			mins = Vector(-60, -60, -60),
-			filter = slasher,
-			ignoreworld = true,
-		})
-		slasher:LagCompensation(false)
-
-		local target = tr.Entity
 		local damage = 50 + slasher.AbomignatKills * 10
+		SlashCo.Attack(
+			slasher,
+			target,
+			damage, -- damage
+			60, -- distance
+			1, -- cooldown
+			"slashco/slasher/abomignat/abomignat_swing.wav",
+			nil
+		)
 
-		if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-			local dmg = DamageInfo()
-			dmg:SetDamageType(DMG_SLASH)
-			dmg:SetAttacker(slasher)
-			dmg:SetInflictor(slasher)
-			dmg:SetDamage(damage)
-			dmg:SetDamageForce(Vector(1, 1, 1))
-			dmg:SetDamagePosition(tr.HitPos)
-			target:TakeDamageInfo(dmg)
-		end
-
-		SlashCo.BustDoor(slasher, target, 20000)
+		local target2 = slasher:GetEyeTrace().Entity
+		SlashCo.BustDoor(slasher, target2, 20000)
 
 		timer.Simple(0.7, function()
 			if not IsValid(slasher) then return end
@@ -388,30 +361,27 @@ function SLASHER.OnPrimaryFire(slasher)
 			slasher:SetNW2Bool("AbomignatSlashing", false)
 			slasher:Freeze(false)
 		end)
-
-		if target:IsPlayer() then
-			if target:Team() ~= TEAM_SURVIVOR then return end
-
-			SLASHER.HandleDOT(slasher, target)
-
-			local vPoint = target:GetPos() + Vector(0, 0, 50)
-			local bloodfx = EffectData()
-			bloodfx:SetOrigin(vPoint)
-			util.Effect("BloodImpact", bloodfx)
-
-			SlashCo.AudioSystem.PlaySound({
-				soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
-				identifier = "SurvivorHitTroll",
-				minDistance = 600,
-				maxDistance = 800,
-				entity = target,
-				volume = 1,
-				fadeIn = 0,
-			})
-		end
 	end
 
 	timer.Create(slasher:EntIndex() .. "_AbomignatSlash", 1, 1, SlashFinish)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	SLASHER.HandleDOT(slasher, target)
+
+	local vPoint = target:GetPos() + Vector(0, 0, 50)
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
+		identifier = "SurvivorHitTroll",
+		minDistance = 600,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+	})
 end
 
 function SLASHER.OnSecondaryFire(slasher)

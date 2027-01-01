@@ -521,67 +521,15 @@ function SLASHER.OnPrimaryFire(slasher, target)
 	timer.Simple(0.3, function()
 		if not IsValid(slasher) then return end
 
-		SlashCo.AudioSystem.PlaySound({
-			soundPath = "slashco/slasher/trollge/trollge_swing.mp3",
-			identifier = "TrollgeSwing",
-			minDistance = 600,
-			maxDistance = 800,
-			entity = slasher,
-			volume = 1,
-			fadeIn = 0,
-		})
-
-		if SERVER then
-			slasher:LagCompensation(true)
-			local tr = util.TraceHull({
-				start = slasher:EyePos(),
-				endpos = slasher:LocalToWorld(Vector(45, 0, 0)),
-				maxs = Vector(30, 30, 60),
-				mins = Vector(-30, -30, -60),
-				filter = slasher,
-				ignoreworld = true,
-			})
-			slasher:LagCompensation(false)
-
-			local target = tr.Entity
-			local damage = 10
-
-			if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-				local dmg = DamageInfo()
-				dmg:SetDamageType(DMG_SLASH)
-				dmg:SetAttacker(slasher)
-				dmg:SetInflictor(slasher)
-				dmg:SetDamage(damage)
-				dmg:SetDamageForce(Vector(1, 1, 1))
-				dmg:SetDamagePosition(tr.HitPos)
-				target:TakeDamageInfo(dmg)
-			end
-
-			if IsValid(target) and target:IsPlayer() then
-				if target:Team() ~= TEAM_SURVIVOR then return end
-
-				local vPoint = target:GetPos() + Vector(0, 0, 50)
-				local bloodfx = EffectData()
-				bloodfx:SetOrigin(vPoint)
-				util.Effect("BloodImpact", bloodfx)
-
-				SlashCo.AudioSystem.PlaySound({
-					soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
-					identifier = "TrollgeHit1",
-					minDistance = 600,
-					maxDistance = 800,
-					entity = target,
-					volume = 1,
-					fadeIn = 0,
-				})
-
-				if slasher.TrollgeStage == 0 then
-					slasher.TrollgeBlood = slasher.TrollgeBlood + 1 + SlashCo.CurRound.OfferingData.Singularity
-					slasher:SetNW2Int("TrollgeBlood", slasher.TrollgeBlood)
-					SlashCo.AddSlasherAnger(slasher, SLASHER.AngerIncrease)
-				end
-			end
-		end
+		SlashCo.Attack(
+			slasher,
+			target,
+			10, -- damage
+			50, -- distance
+			0, -- cooldown
+			"slashco/slasher/trollge/trollge_swing.mp3",
+			nil
+		)
 	end)
 
 	timer.Simple(0.1, function()
@@ -595,6 +543,28 @@ function SLASHER.OnPrimaryFire(slasher, target)
 			slasher:SetNW2Bool("TrollgeSlashing", false)
 		end)
 	end)
+end
+
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	local vPoint = target:GetPos() + Vector(0, 0, 50)
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	SlashCo.AudioSystem.PlaySound({
+		soundPath = "slashco/slasher/trollge/trollge_hit.mp3",
+		identifier = "TrollgeHit1",
+		minDistance = 600,
+		maxDistance = 800,
+		entity = target,
+		volume = 1,
+	})
+
+	if slasher.TrollgeStage == 0 then
+		slasher.TrollgeBlood = slasher.TrollgeBlood + 1 + SlashCo.CurRound.OfferingData.Singularity
+		slasher:SetNW2Int("TrollgeBlood", slasher.TrollgeBlood)
+		SlashCo.AddSlasherAnger(slasher, SLASHER.AngerIncrease)
+	end
 end
 
 function SLASHER.OnMainAbilityFire(slasher)

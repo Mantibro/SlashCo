@@ -519,7 +519,7 @@ if SERVER then
 	end)
 end
 
-function SLASHER.OnPrimaryFire(slasher)
+function SLASHER.OnPrimaryFire(slasher, target)
 	if slasher:GetNW2Bool("PostalDudeStunned") then return end
 	if slasher.SlashCooldown > 0 then return end
 
@@ -547,74 +547,17 @@ function SLASHER.OnPrimaryFire(slasher)
 		slasher:SlasherHudFunc("ShakeControl", "LMB")
 
 		local idx = math.random(1, 2)
-		SlashCo.AudioSystem.PlaySound({
-			soundPath = "slashco/slasher/postaldude/dude_shovelswing" .. idx .. ".ogg",
-			identifier = "PostalShovelSwing" .. idx,
-			minDistance = 500,
-			maxDistance = 750,
-			entity = slasher,
-			volume = 0.7,
-			fadeIn = 0,
-		})
-
-		slasher:LagCompensation(true)
-		local tr = util.TraceHull({
-			start = slasher:EyePos(),
-			endpos = slasher:LocalToWorld(Vector(55, 0, 0)),
-			maxs = Vector(60, 60, 60),
-			mins = Vector(-60, -60, -60),
-			filter = slasher,
-			ignoreworld = true,
-		})
-		slasher:LagCompensation(false)
-
-		local target = tr.Entity
-		local damage = 33
-
-		if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-			local dmg = DamageInfo()
-			dmg:SetDamageType(DMG_SLASH)
-			dmg:SetAttacker(slasher)
-			dmg:SetInflictor(slasher)
-			dmg:SetDamage(damage)
-			dmg:SetDamageForce(Vector(1, 1, 1))
-			dmg:SetDamagePosition(tr.HitPos)
-			target:TakeDamageInfo(dmg)
-		end
+		SlashCo.Attack(
+			slasher,
+			target,
+			33, -- damage
+			55, -- distance
+			1, -- cooldown
+			"slashco/slasher/postaldude/dude_shovelswing" .. idx .. ".ogg",
+			nil
+		)
 
 		slasher:SetNW2Bool("PostalDudeSlashing", false)
-
-		if target:IsPlayer() then
-			if target:Team() ~= TEAM_SURVIVOR then return end
-
-			if slasher:GetNW2Int("PostalStage") ~= POSTAL_RAGE_STAGE then
-				if not slasher:GetInSlasherChaseMode() then
-					SlashCo.StartChaseMode(slasher, true)
-					slasher:SetInSlasherChaseMode(true)
-				end
-			end
-
-			local vPoint = target:GetPos() + Vector(0, 0, 50)
-			local bloodfx = EffectData()
-			bloodfx:SetOrigin(vPoint)
-			util.Effect("BloodImpact", bloodfx)
-
-			SlashCo.AudioSystem.PlaySound({
-				soundPath = "slashco/slasher/postaldude/dude_shovelhit.ogg",
-				identifier = "SurvivorHitDude",
-				minDistance = 600,
-				maxDistance = 800,
-				entity = target,
-				volume = 1,
-				fadeIn = 0,
-			})
-			
-			if slasher:GetNW2Int("PostalStage") ~= POSTAL_RAGE_STAGE then
-				if target:IsPlayer() then
-					SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
-				end
-			end
-		end
 	end
 
 	timer.Create(slasher:EntIndex() .. "_PostalDudeSlash", 0.1, 1, SlashFinish)
@@ -881,6 +824,46 @@ function SLASHER.OnPrimaryFire(slasher)
 	end)
 end
 
+function SLASHER.OnSurvivorAttacked(slasher, target)
+	if slasher:GetNW2Int("PostalStage") ~= POSTAL_RAGE_STAGE then
+		if not slasher:GetInSlasherChaseMode() then
+			if not slasher:GetNW2Bool("SwitchToGas") then
+				SlashCo.StartChaseMode(slasher, true)
+				slasher:SetInSlasherChaseMode(true)
+			end
+		end
+	end
+
+	local vPoint = target:GetPos() + Vector(0, 0, 50)
+	local bloodfx = EffectData()
+	bloodfx:SetOrigin(vPoint)
+	util.Effect("BloodImpact", bloodfx)
+
+	if slasher:GetNW2Bool("PostalDudeKicking") then
+		SlashCo.AudioSystem.PlaySound({
+			soundPath = "slashco/slasher/postaldude/foot_kickbody.ogg",
+			identifier = "SurvivorKickDude",
+			minDistance = 600,
+			maxDistance = 800,
+			entity = slasher,
+			volume = 1,
+		})
+	else
+		SlashCo.AudioSystem.PlaySound({
+			soundPath = "slashco/slasher/postaldude/dude_shovelhit.ogg",
+			identifier = "SurvivorHitDude",
+			minDistance = 600,
+			maxDistance = 800,
+			entity = target,
+			volume = 1,
+		})
+	end
+
+	if slasher:GetNW2Int("PostalStage") ~= POSTAL_RAGE_STAGE then
+		SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
+	end
+end
+
 function SLASHER.OnSecondaryFire(slasher)
 	-- We have to do the Gas Can first
 	if slasher:GetNW2Bool("SwitchToGas") then
@@ -962,45 +945,20 @@ function SLASHER.OnSecondaryFire(slasher)
 	end
 end
 
-local function KickFinish(slasher)
+local function KickFinish(slasher, target)
 	if not IsValid(slasher) then return end
 
 	slasher:SlasherHudFunc("ShakeControl", "R")
 
-	SlashCo.AudioSystem.PlaySound({
-		soundPath = "slashco/slasher/postaldude/dude_foot_fire.ogg",
-		identifier = "PostalKick",
-		minDistance = 500,
-		maxDistance = 750,
-		entity = slasher,
-		volume = 1.0,
-		fadeIn = 0,
-	})
-
-	slasher:LagCompensation(true)
-	local tr = util.TraceHull({
-		start = slasher:EyePos(),
-		endpos = slasher:LocalToWorld(Vector(55, 0, 0)),
-		maxs = Vector(60, 60, 60),
-		mins = Vector(-60, -60, -60),
-		filter = slasher,
-		ignoreworld = true,
-	})
-	slasher:LagCompensation(false)
-
-	local target = tr.Entity
-	local damage = 10
-
-	if target:IsValid() and (not target:IsPlayer() or target:Team() == TEAM_SURVIVOR) then
-		local dmg = DamageInfo()
-		dmg:SetDamageType(DMG_SLASH)
-		dmg:SetAttacker(slasher)
-		dmg:SetInflictor(slasher)
-		dmg:SetDamage(damage)
-		dmg:SetDamageForce(Vector(1, 1, 1))
-		dmg:SetDamagePosition(tr.HitPos)
-		target:TakeDamageInfo(dmg)
-	end
+	SlashCo.Attack(
+		slasher,
+		target,
+		10, -- damage
+		55, -- distance
+		1, -- cooldown
+		"slashco/slasher/postaldude/dude_foot_fire.ogg",
+		nil
+	)
 
 	local lookent = slasher:GetEyeTrace().Entity
 	if slasher:GetNW2Int("PostalStage") == POSTAL_RAGE_STAGE then
@@ -1008,19 +966,7 @@ local function KickFinish(slasher)
 	else
 		slasher:SlamDoor(lookent)
 
-		if lookent:IsPlayer() then
-			SlashCo.AudioSystem.PlaySound({
-				soundPath = "slashco/slasher/postaldude/foot_kickbody.ogg",
-				identifier = "SurvivorKickDude",
-				minDistance = 600,
-				maxDistance = 800,
-				entity = slasher,
-				volume = 1,
-				fadeIn = 0,
-			})
-		elseif IsValid(lookent) then
-			if lookent:GetClass() ~= "prop_door_rotating" then return end
-
+		if IsValid(lookent) and lookent:GetClass() == "prop_door_rotating" then
 			SlashCo.AudioSystem.PlaySound({
 				soundPath = "slashco/slasher/postaldude/dude_foot_kickdoor.ogg",
 				identifier = "PostalKickDoor",
@@ -1034,33 +980,9 @@ local function KickFinish(slasher)
 	end
 
 	slasher:SetNW2Bool("PostalDudeKicking", false)
-
-	if target:IsPlayer() then
-		if target:Team() ~= TEAM_SURVIVOR then return end
-
-		if slasher:GetNW2Int("PostalStage") ~= POSTAL_RAGE_STAGE then
-			if not slasher:GetInSlasherChaseMode() then
-				if not slasher:GetNW2Bool("SwitchToGas") then
-					SlashCo.StartChaseMode(slasher, true)
-					slasher:SetInSlasherChaseMode(true)
-				end
-			end
-		end
-
-		local vPoint = target:GetPos() + Vector(0, 0, 50)
-		local bloodfx = EffectData()
-		bloodfx:SetOrigin(vPoint)
-		util.Effect("BloodImpact", bloodfx)
-
-		if slasher:GetNW2Int("PostalStage") ~= POSTAL_RAGE_STAGE then
-			if target:IsPlayer() then
-				SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
-			end
-		end
-	end
 end
 
-function SLASHER.OnMainAbilityFire(slasher)
+function SLASHER.OnMainAbilityFire(slasher, target)
 	if slasher:GetNW2Bool("PostalDudeStunned") then return end
 	if slasher:GetNW2Bool("PostalDudeSlashing") then return end
 	if slasher.KickCooldown > 0 then return end
@@ -1074,7 +996,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 	end
 
 	timer.Create(slasher:EntIndex() .. "PostalDudeKick", 0.1, 1, function()
-		KickFinish(slasher)
+		KickFinish(slasher, target)
 	end)
 end
 
